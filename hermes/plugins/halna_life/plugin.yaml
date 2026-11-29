@@ -1,0 +1,11 @@
+name: halna_life
+version: 1.0.0
+description: Current Halna life context via the native pre_llm_call hook; optional detail queries.
+author: Local profile
+kind: standalone
+provides_hooks: [pre_llm_call]
+provides_tools: [halna_life_query]
+config_schema:
+  timeout_seconds:
+    type: float
+    default: 0.8

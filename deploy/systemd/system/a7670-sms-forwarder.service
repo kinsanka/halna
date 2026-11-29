@@ -1,0 +1,25 @@
+[Unit]
+Description=A7670 SMS forwarder and trusted-caller phone mode
+Wants=network-online.target
+After=network-online.target
+Conflicts=ModemManager.service
+
+[Service]
+Type=simple
+User=__HALNA_USER__
+Group=__HALNA_USER__
+SupplementaryGroups=dialout audio
+Environment=HOME=__HALNA_HOME__
+EnvironmentFile=__HALNA_HOME__/.config/a7670-sms-forwarder.env
+WorkingDirectory=__HALNA_HOME__
+ExecStart=/usr/bin/python3 __HALNA_HOME__/.local/bin/a7670-sms-forwarder.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=__HALNA_HOME__/.hermes __HALNA_HOME__/.local/state/a7670-call-mode
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Obsidian Wiki sync every two minutes
+
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=2min
+AccuracySec=10s
+Unit=halna-obsidian-bisync.service
+
+[Install]
+WantedBy=timers.target

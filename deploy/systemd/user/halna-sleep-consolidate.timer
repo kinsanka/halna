@@ -1,0 +1,10 @@
+[Unit]
+Description=Run Halna nightly memory consolidation in Beijing sleep hours
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 Asia/Shanghai
+RandomizedDelaySec=1200
+Persistent=false
+
+[Install]
+WantedBy=timers.target

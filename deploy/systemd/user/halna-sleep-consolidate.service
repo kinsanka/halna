@@ -1,0 +1,11 @@
+[Unit]
+Description=Halna nightly sleep memory consolidation and offline indexing
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/halna-sleep-consolidate
+Nice=15
+IOSchedulingClass=idle
+MemoryMax=1536M
+TimeoutStartSec=15min
+UMask=0077

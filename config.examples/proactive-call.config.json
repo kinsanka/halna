@@ -1,0 +1,42 @@
+{
+  "enabled": true,
+  "timezone": "Asia/Shanghai",
+  "hard_quiet": [
+    "02:00",
+    "09:00"
+  ],
+  "do_not_disturb": [
+    "00:00",
+    "09:00"
+  ],
+  "wake_window": {
+    "start": "09:00",
+    "end": "10:00"
+  },
+  "sleep_window": {
+    "start": "00:00",
+    "end": "02:00"
+  },
+  "cooldown_minutes": 150,
+  "outbound_cooldown_minutes": 300,
+  "wake_activity_lookback_minutes": 120,
+  "sleep_activity_minutes": 60,
+  "sleep_followup_grace_minutes": 35,
+  "silent_hours_for_checkin": 5,
+  "probabilities": {
+    "wake_up": 0.48,
+    "sleep_nudge": 0.25,
+    "mood_care": 0.12,
+    "note_chat": 0.08,
+    "life_chat": 0.06,
+    "miss_you": 0.04
+  },
+  "unanswered_escalation": {
+    "enabled": true,
+    "min_minutes": 40,
+    "mid_minutes": 60,
+    "max_minutes": 180,
+    "prob_early": 0.35,
+    "prob_late": 0.6
+  }
+}

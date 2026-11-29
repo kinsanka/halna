@@ -1,0 +1,10 @@
+[Unit]
+Description=Evaluate Halna proactive contact every 15 minutes
+
+[Timer]
+OnCalendar=*:0/15
+RandomizedDelaySec=240
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

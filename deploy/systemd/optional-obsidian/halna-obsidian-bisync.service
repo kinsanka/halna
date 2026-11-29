@@ -1,0 +1,13 @@
+[Unit]
+Description=Bidirectional Obsidian Wiki WebDAV sync via rclone
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/rclone bisync %h/.hermes/knowledge-vault halna-vault:Wiki --config %h/.config/rclone/halna-vault.conf --workdir %h/.hermes/assistant/rclone-bisync --compare size,checksum --download-hash --check-access --conflict-resolve none --conflict-loser num --suffix-keep-extension --backup-dir1 %h/.hermes/assistant/wiki-backups --backup-dir2 halna-vault:_history/Wiki --max-delete 0 --resilient --recover --max-lock 5m --transfers 1 --log-level INFO --checkers 1 --tpslimit 8 --tpslimit-burst 1
+TimeoutStartSec=15min
+TimeoutStopSec=100
+KillSignal=SIGINT
+UMask=0077
+

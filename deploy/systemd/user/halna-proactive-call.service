@@ -1,0 +1,10 @@
+[Unit]
+Description=Halna proactive message and outbound call decision
+After=halna-life.service
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/halna-proactive-call
+UMask=0077
+TimeoutStartSec=110
+NoNewPrivileges=yes

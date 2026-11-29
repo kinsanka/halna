@@ -1,0 +1,15 @@
+[Unit]
+Description=Halna standalone life simulation and local API
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/halna-life
+ExecStart=/usr/bin/python3 -E -s -X utf8 %h/.local/share/halna-life/server.py --port 9120 --hermes-connected
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+export PYTHONPATH="$HOME/.hermes/plugins"
+exec /usr/bin/python3 -m halna_proactive.scheduler "$@"

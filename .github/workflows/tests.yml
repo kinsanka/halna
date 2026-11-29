@@ -1,0 +1,30 @@
+name: Offline Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Run halna-life tests
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s apps/halna-life/tests -v
+      - name: Run sleep-consolidation tests
+        run: PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=apps/sleep-consolidation/lib:hermes/plugins python3 -m unittest discover -s apps/sleep-consolidation/tests -v
+      - name: Syntax check all Python files
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY'
+          import ast
+          from pathlib import Path
+          files = sorted(Path(".").rglob("*.py"))
+          for p in files:
+              ast.parse(p.read_text(encoding="utf-8"), filename=str(p))
+          print(f"AST syntax check passed for {len(files)} Python files.")
+          PY
+      - name: Shell syntax check
+        run: bash -n deploy.sh

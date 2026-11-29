@@ -1,0 +1,3 @@
+#!/bin/sh
+umask 077
+exec /usr/bin/python3 -I -B -c 'import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module("consolidate",run_name="__main__")' "$HOME/.local/lib/halna-sleep-consolidation" "$@"

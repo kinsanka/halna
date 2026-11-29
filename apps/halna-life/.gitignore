@@ -1,0 +1,15 @@
+runtime/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
+*.db
+*.log
+*.pid
+.DS_Store
+Thumbs.db

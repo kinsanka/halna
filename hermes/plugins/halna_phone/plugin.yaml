@@ -1,0 +1,6 @@
+name: halna_phone
+version: 1.1.0
+description: Owner-only outbound call queue and receipts through native Hermes tools.
+kind: standalone
+provides_hooks: [pre_llm_call, on_session_end]
+provides_tools: [halna_phone_call, halna_phone_status]

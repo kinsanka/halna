@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Rust build artifacts
+target/
+
+# Runtime databases, logs, and local state
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+*.db-wal
+*.db-shm
+*.log
+*.jsonl
+runtime/
+state/
+
+# Secrets, keys, credentials, and personal private data
+.env
+.env.*
+*.env
+!*.env.example
+*.pem
+*.key
+config.yaml
+webdav.json
+doubao-stt.json
+assistant/config.json
+*secret*
+*token*
+MEMORY.md
+USER.md
+memories/
+
+# Backups and editor files
+*.bak
+*.bak-*
+*.pre-*
+.DS_Store
+.idea/
+.vscode/

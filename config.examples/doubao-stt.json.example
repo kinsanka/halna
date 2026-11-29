@@ -1,0 +1,7 @@
+{
+  "enabled": true,
+  "api_key": "",
+  "resource_id": "volc.seedasr.sauc.duration",
+  "url": "wss://openspeech.bytedance.com/api/v3/sauc/bigmodel_async",
+  "second_pass": false
+}

@@ -1,0 +1,2655 @@
+{
+  "version": 1,
+  "description": "可编辑的默认物品与摆放目录；不代表真实购买或实时物品位置。",
+  "limits": {
+    "holding": 2,
+    "surroundings": 5
+  },
+  "objects": [
+    {
+      "id": "sofa",
+      "name": "沙发",
+      "category": "家具",
+      "room": "家里",
+      "placement": "客厅靠墙",
+      "appearance": "米色布艺双人沙发",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "coffee_table",
+      "name": "茶几",
+      "category": "家具",
+      "room": "家里",
+      "placement": "沙发前",
+      "appearance": "浅木色圆角茶几",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "tv_cabinet",
+      "name": "电视柜",
+      "category": "家具",
+      "room": "家里",
+      "placement": "沙发对面",
+      "appearance": "浅木色矮柜",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "bookshelf",
+      "name": "书架",
+      "category": "家具",
+      "room": "家里",
+      "placement": "客厅阅读角",
+      "appearance": "开放式木书架",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "reading_chair",
+      "name": "阅读椅",
+      "category": "家具",
+      "room": "家里",
+      "placement": "书架旁",
+      "appearance": "带软靠垫的单人椅",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "shoe_cabinet",
+      "name": "鞋柜",
+      "category": "家具",
+      "room": "家里",
+      "placement": "玄关",
+      "appearance": "白色带柜门鞋柜",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "baby_crib",
+      "name": "婴儿床",
+      "category": "家具",
+      "room": "家里",
+      "placement": "客厅婴儿照料角",
+      "appearance": "带护栏的小木床",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "baby_changing_table",
+      "name": "换尿布台",
+      "category": "家具",
+      "room": "家里",
+      "placement": "婴儿床旁",
+      "appearance": "带收纳层的护理台",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "reading_lamp",
+      "name": "落地阅读灯",
+      "category": "灯具与装饰",
+      "room": "家里",
+      "placement": "阅读椅旁",
+      "appearance": "暖色灯罩",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "living_plant",
+      "name": "绿植",
+      "category": "灯具与装饰",
+      "room": "家里",
+      "placement": "窗边",
+      "appearance": "盆栽绿萝与小型观叶植物",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "curtain",
+      "name": "窗帘",
+      "category": "灯具与装饰",
+      "room": "家里",
+      "placement": "客厅窗前",
+      "appearance": "浅灰色遮光帘",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "wall_clock",
+      "name": "挂钟",
+      "category": "灯具与装饰",
+      "room": "家里",
+      "placement": "客厅墙面",
+      "appearance": "简洁圆形挂钟",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "living_rug",
+      "name": "地毯",
+      "category": "灯具与装饰",
+      "room": "家里",
+      "placement": "沙发与茶几之间",
+      "appearance": "浅色短绒地毯",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "tv",
+      "name": "电视",
+      "category": "影音与游戏",
+      "room": "家里",
+      "placement": "电视柜上方",
+      "appearance": "平板电视",
+      "handheld": false,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "speaker",
+      "name": "音箱",
+      "category": "影音与游戏",
+      "room": "家里",
+      "placement": "电视柜一角",
+      "appearance": "小型蓝牙音箱",
+      "handheld": false,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "switch",
+      "name": "Switch",
+      "category": "影音与游戏",
+      "room": "家里",
+      "placement": "电视柜收纳层",
+      "appearance": "掌机与底座",
+      "handheld": false,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "ps5",
+      "name": "PS5",
+      "category": "影音与游戏",
+      "room": "家里",
+      "placement": "电视柜通风侧",
+      "appearance": "家用游戏主机",
+      "handheld": false,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "xbox",
+      "name": "Xbox",
+      "category": "影音与游戏",
+      "room": "家里",
+      "placement": "电视柜通风侧",
+      "appearance": "家用游戏主机",
+      "handheld": false,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "book",
+      "name": "书",
+      "category": "阅读与随身物品",
+      "room": "家里",
+      "placement": "书架",
+      "appearance": "带书签的当前阅读书籍",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "bookmark",
+      "name": "书签",
+      "category": "阅读与随身物品",
+      "room": "家里",
+      "placement": "当前阅读书页间",
+      "appearance": "纸质书签",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "story_book",
+      "name": "故事书",
+      "category": "阅读与随身物品",
+      "room": "家里",
+      "placement": "婴儿照料角收纳篮",
+      "appearance": "适合讲故事的绘本",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "phone",
+      "name": "手机",
+      "category": "阅读与随身物品",
+      "room": "家里",
+      "placement": "茶几充电处",
+      "appearance": "带素色保护壳的手机",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "switch_controller",
+      "name": "Switch 手柄",
+      "category": "阅读与随身物品",
+      "room": "家里",
+      "placement": "电视柜小收纳盒",
+      "appearance": "一对 Joy-Con",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "ps5_controller",
+      "name": "PS5 手柄",
+      "category": "阅读与随身物品",
+      "room": "家里",
+      "placement": "电视柜小收纳盒",
+      "appearance": "无线游戏手柄",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "xbox_controller",
+      "name": "Xbox 手柄",
+      "category": "阅读与随身物品",
+      "room": "家里",
+      "placement": "电视柜小收纳盒",
+      "appearance": "无线游戏手柄",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "remote",
+      "name": "遥控器",
+      "category": "阅读与随身物品",
+      "room": "家里",
+      "placement": "茶几收纳盒",
+      "appearance": "电视遥控器",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "shopping_bag",
+      "name": "购物袋",
+      "category": "阅读与随身物品",
+      "room": "家里",
+      "placement": "玄关挂钩",
+      "appearance": "可折叠布购物袋",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "keys",
+      "name": "钥匙",
+      "category": "阅读与随身物品",
+      "room": "家里",
+      "placement": "玄关钥匙盘",
+      "appearance": "家门钥匙串",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "tissues",
+      "name": "纸巾",
+      "category": "阅读与随身物品",
+      "room": "家里",
+      "placement": "茶几",
+      "appearance": "抽取式纸巾",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "baby_stroller",
+      "name": "婴儿车",
+      "category": "育儿用品",
+      "room": "家里",
+      "placement": "玄关空位",
+      "appearance": "折叠婴儿推车",
+      "handheld": false,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "baby_playmat",
+      "name": "宝宝爬行垫",
+      "category": "育儿用品",
+      "room": "家里",
+      "placement": "婴儿照料角地面",
+      "appearance": "可擦洗软垫",
+      "handheld": false,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "baby_storage",
+      "name": "育儿收纳篮",
+      "category": "育儿用品",
+      "room": "家里",
+      "placement": "护理台下层",
+      "appearance": "分格布收纳篮",
+      "handheld": false,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "baby_bottle",
+      "name": "奶瓶",
+      "category": "育儿用品",
+      "room": "家里",
+      "placement": "婴儿照料角备用区",
+      "appearance": "带刻度的奶瓶",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "baby_bib",
+      "name": "围兜",
+      "category": "育儿用品",
+      "room": "家里",
+      "placement": "护理台收纳篮",
+      "appearance": "柔软小围兜",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "baby_cloth",
+      "name": "宝宝口水巾",
+      "category": "育儿用品",
+      "room": "家里",
+      "placement": "护理台收纳篮",
+      "appearance": "柔软棉巾",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "diaper",
+      "name": "尿不湿",
+      "category": "育儿用品",
+      "room": "家里",
+      "placement": "护理台收纳篮",
+      "appearance": "婴儿护理耗材",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "baby_wipes",
+      "name": "湿巾",
+      "category": "育儿用品",
+      "room": "家里",
+      "placement": "护理台收纳篮",
+      "appearance": "带盖湿巾包",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "baby_rattle",
+      "name": "摇铃",
+      "category": "育儿用品",
+      "room": "家里",
+      "placement": "婴儿床旁玩具篮",
+      "appearance": "轻巧的小摇铃",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "baby_soft_toy",
+      "name": "布偶",
+      "category": "育儿用品",
+      "room": "家里",
+      "placement": "玩具篮",
+      "appearance": "柔软小动物布偶",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "yoga_mat",
+      "name": "瑜伽垫",
+      "category": "运动用品",
+      "room": "家里",
+      "placement": "客厅边柜",
+      "appearance": "卷起收纳的防滑垫",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "exercise_ring",
+      "name": "健身环",
+      "category": "运动用品",
+      "room": "家里",
+      "placement": "电视柜运动用品区",
+      "appearance": "健身游戏用环形控制器",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "dumbbells",
+      "name": "小哑铃",
+      "category": "运动用品",
+      "room": "家里",
+      "placement": "客厅边柜下层",
+      "appearance": "一对小重量哑铃",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "sports_towel",
+      "name": "运动毛巾",
+      "category": "运动用品",
+      "room": "家里",
+      "placement": "运动用品篮",
+      "appearance": "吸汗棉巾",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "bed",
+      "name": "床",
+      "category": "家具",
+      "room": "卧室",
+      "placement": "卧室中央",
+      "appearance": "铺浅色床单的双人床",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "bedside_table",
+      "name": "床头柜",
+      "category": "家具",
+      "room": "卧室",
+      "placement": "床侧",
+      "appearance": "小型木质床头柜",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "wardrobe",
+      "name": "衣柜",
+      "category": "家具",
+      "room": "卧室",
+      "placement": "卧室靠墙",
+      "appearance": "带挂衣区与抽屉的衣柜",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "desk",
+      "name": "书桌",
+      "category": "家具",
+      "room": "卧室",
+      "placement": "卧室窗边",
+      "appearance": "浅木色小书桌",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "desk_chair",
+      "name": "书桌椅",
+      "category": "家具",
+      "room": "卧室",
+      "placement": "书桌前",
+      "appearance": "带软坐垫的椅子",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "bedside_lamp",
+      "name": "床头灯",
+      "category": "灯具与寝具",
+      "room": "卧室",
+      "placement": "床头柜",
+      "appearance": "暖光小台灯",
+      "handheld": false,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "desk_lamp",
+      "name": "书桌灯",
+      "category": "灯具与寝具",
+      "room": "卧室",
+      "placement": "书桌",
+      "appearance": "可调角度台灯",
+      "handheld": false,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "pillow",
+      "name": "枕头",
+      "category": "灯具与寝具",
+      "room": "卧室",
+      "placement": "床头",
+      "appearance": "浅色枕套",
+      "handheld": false,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "quilt",
+      "name": "被子",
+      "category": "灯具与寝具",
+      "room": "卧室",
+      "placement": "床上",
+      "appearance": "柔软薄被",
+      "handheld": false,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "blanket",
+      "name": "薄毯",
+      "category": "灯具与寝具",
+      "room": "卧室",
+      "placement": "床尾",
+      "appearance": "浅灰色针织毯",
+      "handheld": false,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "diary",
+      "name": "日记本",
+      "category": "文具与衣物",
+      "room": "卧室",
+      "placement": "书桌抽屉",
+      "appearance": "素色封皮笔记本",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "pen",
+      "name": "笔",
+      "category": "文具与衣物",
+      "room": "卧室",
+      "placement": "书桌笔筒",
+      "appearance": "黑色签字笔",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "home_clothes",
+      "name": "家居服",
+      "category": "文具与衣物",
+      "room": "卧室",
+      "placement": "衣柜日常衣物区",
+      "appearance": "轮换穿着的家居服",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": [
+        "家居服 1",
+        "家居服 2",
+        "家居服 3",
+        "家居服 4"
+      ]
+    },
+    {
+      "id": "pajamas",
+      "name": "睡衣",
+      "category": "文具与衣物",
+      "room": "卧室",
+      "placement": "衣柜睡衣区",
+      "appearance": "柔软棉质睡衣",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "slippers",
+      "name": "拖鞋",
+      "category": "文具与衣物",
+      "room": "卧室",
+      "placement": "床边",
+      "appearance": "软底家居拖鞋",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "face_mask",
+      "name": "面膜",
+      "category": "文具与衣物",
+      "room": "卧室",
+      "placement": "床头柜护理盒",
+      "appearance": "独立包装面膜",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "washbasin",
+      "name": "洗手台",
+      "category": "家具与设施",
+      "room": "浴室",
+      "placement": "浴室入口侧",
+      "appearance": "带台面的洗手盆",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "bathroom_mirror",
+      "name": "镜子",
+      "category": "家具与设施",
+      "room": "浴室",
+      "placement": "洗手台上方",
+      "appearance": "壁挂镜",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "toilet",
+      "name": "马桶",
+      "category": "家具与设施",
+      "room": "浴室",
+      "placement": "浴室内侧",
+      "appearance": "白色坐便器",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "shower",
+      "name": "花洒",
+      "category": "家具与设施",
+      "room": "浴室",
+      "placement": "淋浴区",
+      "appearance": "手持与固定淋浴花洒",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "bathtub",
+      "name": "浴缸",
+      "category": "家具与设施",
+      "room": "浴室",
+      "placement": "浴室泡澡区",
+      "appearance": "简洁白色浴缸",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "towel_rack",
+      "name": "毛巾架",
+      "category": "家具与设施",
+      "room": "浴室",
+      "placement": "洗手台旁",
+      "appearance": "壁挂毛巾架",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "toothbrush",
+      "name": "牙刷",
+      "category": "洗漱用品",
+      "room": "浴室",
+      "placement": "洗手台牙刷杯",
+      "appearance": "软毛牙刷",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "toothpaste",
+      "name": "牙膏",
+      "category": "洗漱用品",
+      "room": "浴室",
+      "placement": "洗手台",
+      "appearance": "带旋盖牙膏",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "rinse_cup",
+      "name": "漱口杯",
+      "category": "洗漱用品",
+      "room": "浴室",
+      "placement": "洗手台",
+      "appearance": "素色漱口杯",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "towel",
+      "name": "毛巾",
+      "category": "洗漱用品",
+      "room": "浴室",
+      "placement": "毛巾架",
+      "appearance": "干净的洗脸毛巾",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "bath_towel",
+      "name": "浴巾",
+      "category": "洗漱用品",
+      "room": "浴室",
+      "placement": "浴室储物架",
+      "appearance": "大号柔软浴巾",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "body_wash",
+      "name": "沐浴露",
+      "category": "洗漱用品",
+      "room": "浴室",
+      "placement": "淋浴区置物架",
+      "appearance": "按压式沐浴露",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "shampoo",
+      "name": "洗发水",
+      "category": "洗漱用品",
+      "room": "浴室",
+      "placement": "淋浴区置物架",
+      "appearance": "按压式洗发水",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "hairdryer",
+      "name": "吹风机",
+      "category": "洗漱用品",
+      "room": "浴室",
+      "placement": "洗手台下方收纳格",
+      "appearance": "家用吹风机",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "comb",
+      "name": "梳子",
+      "category": "洗漱用品",
+      "room": "浴室",
+      "placement": "洗手台收纳盒",
+      "appearance": "宽齿梳",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "stove",
+      "name": "灶台",
+      "category": "家电与设施",
+      "room": "厨房",
+      "placement": "料理台",
+      "appearance": "双灶料理区",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "fridge",
+      "name": "冰箱",
+      "category": "家电与设施",
+      "room": "厨房",
+      "placement": "厨房靠门处",
+      "appearance": "带冷藏与冷冻区的冰箱",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "sink",
+      "name": "水槽",
+      "category": "家电与设施",
+      "room": "厨房",
+      "placement": "厨房清洗区",
+      "appearance": "不锈钢水槽",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "kitchen_counter",
+      "name": "料理台",
+      "category": "家电与设施",
+      "room": "厨房",
+      "placement": "灶台旁",
+      "appearance": "留出备菜空间的台面",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "rice_cooker",
+      "name": "电饭煲",
+      "category": "家电与设施",
+      "room": "厨房",
+      "placement": "厨房家电区",
+      "appearance": "家用电饭煲",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "oven",
+      "name": "烤箱",
+      "category": "家电与设施",
+      "room": "厨房",
+      "placement": "厨房家电区",
+      "appearance": "小型家用烤箱",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "coffee_grinder",
+      "name": "磨豆机",
+      "category": "家电与设施",
+      "room": "厨房",
+      "placement": "咖啡角",
+      "appearance": "小型电动磨豆机",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "coffee_maker",
+      "name": "咖啡壶",
+      "category": "家电与设施",
+      "room": "厨房",
+      "placement": "咖啡角",
+      "appearance": "家用煮咖啡壶",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "food_blender",
+      "name": "辅食搅拌机",
+      "category": "家电与设施",
+      "room": "厨房",
+      "placement": "辅食准备区",
+      "appearance": "小型搅拌设备",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "kettle",
+      "name": "电热水壶",
+      "category": "家电与设施",
+      "room": "厨房",
+      "placement": "厨房家电区",
+      "appearance": "带底座的电热水壶",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "pan",
+      "name": "锅",
+      "category": "厨具与餐具",
+      "room": "厨房",
+      "placement": "灶台与锅具架",
+      "appearance": "家用炒锅",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "soup_pot",
+      "name": "汤锅",
+      "category": "厨具与餐具",
+      "room": "厨房",
+      "placement": "锅具架",
+      "appearance": "带盖汤锅",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "knife",
+      "name": "菜刀",
+      "category": "厨具与餐具",
+      "room": "厨房",
+      "placement": "刀具架",
+      "appearance": "日常切菜用刀",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "cutting_board",
+      "name": "砧板",
+      "category": "厨具与餐具",
+      "room": "厨房",
+      "placement": "料理台",
+      "appearance": "可清洗砧板",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "spatula",
+      "name": "锅铲",
+      "category": "厨具与餐具",
+      "room": "厨房",
+      "placement": "厨具挂杆",
+      "appearance": "炒菜用锅铲",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "ladle",
+      "name": "汤勺",
+      "category": "厨具与餐具",
+      "room": "厨房",
+      "placement": "厨具挂杆",
+      "appearance": "长柄汤勺",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "bowl",
+      "name": "碗",
+      "category": "厨具与餐具",
+      "room": "厨房",
+      "placement": "餐具柜",
+      "appearance": "素色饭碗",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": [
+        "餐具"
+      ]
+    },
+    {
+      "id": "plate",
+      "name": "盘子",
+      "category": "厨具与餐具",
+      "room": "厨房",
+      "placement": "餐具柜",
+      "appearance": "浅口家用餐盘",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "chopsticks",
+      "name": "筷子",
+      "category": "厨具与餐具",
+      "room": "厨房",
+      "placement": "餐具抽屉",
+      "appearance": "日常餐筷",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "spoon",
+      "name": "勺子",
+      "category": "厨具与餐具",
+      "room": "厨房",
+      "placement": "餐具抽屉",
+      "appearance": "小号餐勺",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "water_cup",
+      "name": "水杯",
+      "category": "厨具与餐具",
+      "room": "厨房",
+      "placement": "厨房杯具架",
+      "appearance": "透明玻璃杯",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": [
+        "杯子"
+      ]
+    },
+    {
+      "id": "coffee_cup",
+      "name": "咖啡杯",
+      "category": "厨具与餐具",
+      "room": "厨房",
+      "placement": "咖啡角",
+      "appearance": "带把手的陶瓷杯",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "coffee_beans",
+      "name": "咖啡豆",
+      "category": "厨具与餐具",
+      "room": "厨房",
+      "placement": "咖啡角密封罐",
+      "appearance": "密封保存的咖啡豆",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "baby_bowl",
+      "name": "辅食碗",
+      "category": "厨具与餐具",
+      "room": "厨房",
+      "placement": "辅食用品柜",
+      "appearance": "小号辅食碗",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "baby_spoon",
+      "name": "辅食勺",
+      "category": "厨具与餐具",
+      "room": "厨房",
+      "placement": "辅食用品柜",
+      "appearance": "小号软头勺",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "mixing_bowl",
+      "name": "搅拌碗",
+      "category": "厨具与餐具",
+      "room": "厨房",
+      "placement": "烘焙用品柜",
+      "appearance": "大号搅拌碗",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "whisk",
+      "name": "打蛋器",
+      "category": "厨具与餐具",
+      "room": "厨房",
+      "placement": "烘焙用品柜",
+      "appearance": "手动打蛋器",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "baking_tray",
+      "name": "烤盘",
+      "category": "厨具与餐具",
+      "room": "厨房",
+      "placement": "烤箱旁",
+      "appearance": "矩形烤盘",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "kitchen_cloth",
+      "name": "厨房抹布",
+      "category": "厨具与餐具",
+      "room": "厨房",
+      "placement": "水槽旁挂钩",
+      "appearance": "擦台面用布巾",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "dish_sponge",
+      "name": "洗碗海绵",
+      "category": "厨具与餐具",
+      "room": "厨房",
+      "placement": "水槽沥水架",
+      "appearance": "洗碗用软海绵",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "dish_soap",
+      "name": "洗洁精",
+      "category": "厨具与餐具",
+      "room": "厨房",
+      "placement": "水槽旁",
+      "appearance": "按压式洗洁精",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "dining_table",
+      "name": "餐桌",
+      "category": "家具",
+      "room": "餐桌",
+      "placement": "餐厅中央",
+      "appearance": "浅木色家用餐桌",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "dining_chair",
+      "name": "椅子",
+      "category": "家具",
+      "room": "餐桌",
+      "placement": "餐桌旁",
+      "appearance": "带靠背的餐椅",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "baby_highchair",
+      "name": "宝宝餐椅",
+      "category": "家具",
+      "room": "餐桌",
+      "placement": "餐桌侧边",
+      "appearance": "带安全带的儿童餐椅",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "placemat",
+      "name": "餐垫",
+      "category": "餐桌用品",
+      "room": "餐桌",
+      "placement": "餐桌上",
+      "appearance": "可擦洗餐垫",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "coaster",
+      "name": "杯垫",
+      "category": "餐桌用品",
+      "room": "餐桌",
+      "placement": "餐桌上",
+      "appearance": "软木杯垫",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "washing_machine",
+      "name": "洗衣机",
+      "category": "家电与设施",
+      "room": "阳台",
+      "placement": "阳台洗衣区",
+      "appearance": "家用滚筒洗衣机",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "drying_rack",
+      "name": "晾衣架",
+      "category": "家电与设施",
+      "room": "阳台",
+      "placement": "阳台上方",
+      "appearance": "可升降晾衣杆",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "plant_shelf",
+      "name": "花架",
+      "category": "家电与设施",
+      "room": "阳台",
+      "placement": "阳台窗边",
+      "appearance": "多层小花架",
+      "handheld": false,
+      "movable": false,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "laundry_basket",
+      "name": "洗衣篮",
+      "category": "洗衣与园艺",
+      "room": "阳台",
+      "placement": "洗衣机旁",
+      "appearance": "带提手的洗衣篮",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "laundry_detergent",
+      "name": "洗衣液",
+      "category": "洗衣与园艺",
+      "room": "阳台",
+      "placement": "洗衣区置物架",
+      "appearance": "带量杯盖的洗衣液",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "hanger",
+      "name": "衣架",
+      "category": "洗衣与园艺",
+      "room": "阳台",
+      "placement": "晾衣杆与收纳盒",
+      "appearance": "家用衣架",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "clothes_pegs",
+      "name": "晾衣夹",
+      "category": "洗衣与园艺",
+      "room": "阳台",
+      "placement": "洗衣区小盒",
+      "appearance": "小号衣夹",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "dirty_clothes",
+      "name": "待洗衣物",
+      "category": "洗衣与园艺",
+      "room": "阳台",
+      "placement": "洗衣篮",
+      "appearance": "数量与状态由衣物记录决定",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "drying_clothes",
+      "name": "晾晒的衣服",
+      "category": "洗衣与园艺",
+      "room": "阳台",
+      "placement": "晾衣杆",
+      "appearance": "仅洗晾流程中使用的衣物组",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "watering_can",
+      "name": "水壶",
+      "category": "洗衣与园艺",
+      "room": "阳台",
+      "placement": "花架下层",
+      "appearance": "长嘴浇花壶",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "small_trowel",
+      "name": "小花铲",
+      "category": "洗衣与园艺",
+      "room": "阳台",
+      "placement": "园艺用品盒",
+      "appearance": "手持小铲",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "balcony_plant",
+      "name": "阳台盆栽",
+      "category": "植物与装饰",
+      "room": "阳台",
+      "placement": "花架",
+      "appearance": "几盆易养的观叶植物",
+      "handheld": false,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "broom",
+      "name": "扫把",
+      "category": "清洁与收纳",
+      "room": "家里",
+      "placement": "玄关清洁柜",
+      "appearance": "家用软毛扫把",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "mop",
+      "name": "拖把",
+      "category": "清洁与收纳",
+      "room": "家里",
+      "placement": "玄关清洁柜",
+      "appearance": "平板拖把",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": [
+        "清洁工具"
+      ]
+    },
+    {
+      "id": "dustpan",
+      "name": "簸箕",
+      "category": "清洁与收纳",
+      "room": "家里",
+      "placement": "玄关清洁柜",
+      "appearance": "带长柄簸箕",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "cleaning_cloth",
+      "name": "抹布",
+      "category": "清洁与收纳",
+      "room": "家里",
+      "placement": "清洁柜",
+      "appearance": "擦拭家具用布巾",
+      "handheld": true,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "vacuum",
+      "name": "吸尘器",
+      "category": "清洁与收纳",
+      "room": "家里",
+      "placement": "清洁柜",
+      "appearance": "家用吸尘器",
+      "handheld": false,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "storage_box",
+      "name": "收纳盒",
+      "category": "清洁与收纳",
+      "room": "家里",
+      "placement": "客厅边柜",
+      "appearance": "带盖日用品收纳盒",
+      "handheld": false,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "waste_bin",
+      "name": "垃圾桶",
+      "category": "清洁与收纳",
+      "room": "家里",
+      "placement": "客厅边柜旁",
+      "appearance": "带盖垃圾桶",
+      "handheld": false,
+      "movable": true,
+      "owned": true,
+      "aliases": []
+    },
+    {
+      "id": "store_shelf",
+      "name": "货架",
+      "category": "公共设施",
+      "room": "超市",
+      "placement": "卖场通道两侧",
+      "appearance": "食品与日用品货架",
+      "handheld": false,
+      "movable": false,
+      "owned": false,
+      "aliases": []
+    },
+    {
+      "id": "store_checkout",
+      "name": "收银台",
+      "category": "公共设施",
+      "room": "超市",
+      "placement": "超市出口",
+      "appearance": "结账柜台",
+      "handheld": false,
+      "movable": false,
+      "owned": false,
+      "aliases": []
+    },
+    {
+      "id": "store_fridge",
+      "name": "冷藏柜",
+      "category": "公共设施",
+      "room": "超市",
+      "placement": "生鲜与饮品区",
+      "appearance": "带透明门的冷藏柜",
+      "handheld": false,
+      "movable": false,
+      "owned": false,
+      "aliases": []
+    },
+    {
+      "id": "store_basket",
+      "name": "购物篮",
+      "category": "公共用品",
+      "room": "超市",
+      "placement": "超市入口",
+      "appearance": "带提手购物篮",
+      "handheld": true,
+      "movable": true,
+      "owned": false,
+      "aliases": []
+    },
+    {
+      "id": "park_path",
+      "name": "步道",
+      "category": "公共设施",
+      "room": "公园",
+      "placement": "公园绿地间",
+      "appearance": "平整的步行小路",
+      "handheld": false,
+      "movable": false,
+      "owned": false,
+      "aliases": []
+    },
+    {
+      "id": "park_bench",
+      "name": "长椅",
+      "category": "公共设施",
+      "room": "公园",
+      "placement": "步道旁",
+      "appearance": "户外休息长椅",
+      "handheld": false,
+      "movable": false,
+      "owned": false,
+      "aliases": []
+    },
+    {
+      "id": "park_trees",
+      "name": "树木",
+      "category": "公共设施",
+      "room": "公园",
+      "placement": "步道两侧",
+      "appearance": "有树荫的绿植带",
+      "handheld": false,
+      "movable": false,
+      "owned": false,
+      "aliases": []
+    },
+    {
+      "id": "park_lawn",
+      "name": "草地",
+      "category": "公共设施",
+      "room": "公园",
+      "placement": "公园开阔处",
+      "appearance": "低矮的绿草坪",
+      "handheld": false,
+      "movable": false,
+      "owned": false,
+      "aliases": []
+    }
+  ],
+  "rooms": {
+    "家里": {
+      "label": "客厅与玄关",
+      "anchors": [
+        "sofa",
+        "coffee_table",
+        "living_plant"
+      ]
+    },
+    "卧室": {
+      "label": "卧室与书桌",
+      "anchors": [
+        "bed",
+        "bedside_lamp",
+        "bedside_table"
+      ]
+    },
+    "浴室": {
+      "label": "浴室",
+      "anchors": [
+        "washbasin",
+        "bathroom_mirror",
+        "towel_rack"
+      ]
+    },
+    "厨房": {
+      "label": "厨房与咖啡角",
+      "anchors": [
+        "kitchen_counter",
+        "stove",
+        "fridge"
+      ]
+    },
+    "餐桌": {
+      "label": "餐厅",
+      "anchors": [
+        "dining_table",
+        "dining_chair",
+        "placemat"
+      ]
+    },
+    "阳台": {
+      "label": "阳台与洗衣区",
+      "anchors": [
+        "drying_rack",
+        "washing_machine",
+        "balcony_plant"
+      ]
+    },
+    "超市": {
+      "label": "超市",
+      "anchors": [
+        "store_shelf",
+        "store_fridge",
+        "store_checkout"
+      ]
+    },
+    "公园": {
+      "label": "公园",
+      "anchors": [
+        "park_path",
+        "park_bench",
+        "park_trees"
+      ]
+    }
+  },
+  "activities": {
+    "睡觉": {
+      "used": [
+        "bed",
+        "pillow",
+        "quilt"
+      ],
+      "nearby": [
+        "pillow",
+        "quilt"
+      ],
+      "phases": [],
+      "location": "卧室"
+    },
+    "午睡": {
+      "used": [
+        "bed",
+        "pillow",
+        "quilt"
+      ],
+      "nearby": [
+        "pillow",
+        "quilt"
+      ],
+      "phases": [],
+      "location": "卧室"
+    },
+    "起床洗漱": {
+      "used": [
+        "toothbrush",
+        "toothpaste",
+        "rinse_cup",
+        "towel"
+      ],
+      "nearby": [
+        "washbasin"
+      ],
+      "phases": [
+        {
+          "until": 0.6,
+          "holding": [
+            "toothbrush"
+          ]
+        },
+        {
+          "until": 1,
+          "holding": [
+            "towel"
+          ]
+        }
+      ],
+      "location": "浴室"
+    },
+    "看看宝宝": {
+      "used": [
+        "baby_crib",
+        "speaker"
+      ],
+      "nearby": [
+        "baby_crib",
+        "baby_soft_toy"
+      ],
+      "phases": []
+    },
+    "给宝宝听音乐": {
+      "used": [
+        "baby_crib",
+        "speaker"
+      ],
+      "nearby": [
+        "baby_crib",
+        "baby_soft_toy"
+      ],
+      "phases": []
+    },
+    "给宝宝喂奶": {
+      "used": [
+        "baby_bottle",
+        "baby_bib",
+        "baby_cloth"
+      ],
+      "nearby": [
+        "baby_crib",
+        "baby_bib"
+      ],
+      "phases": [
+        {
+          "until": 1,
+          "holding": [
+            "baby_bottle"
+          ]
+        }
+      ]
+    },
+    "换衣服": {
+      "used": [],
+      "nearby": [
+        "wardrobe"
+      ],
+      "phases": [],
+      "location": "卧室"
+    },
+    "换睡衣": {
+      "used": [],
+      "nearby": [
+        "wardrobe"
+      ],
+      "phases": [],
+      "location": "卧室"
+    },
+    "准备早餐": {
+      "used": [
+        "knife",
+        "cutting_board",
+        "pan",
+        "spatula",
+        "rice_cooker"
+      ],
+      "nearby": [
+        "cutting_board",
+        "pan"
+      ],
+      "phases": [
+        {
+          "until": 0.35,
+          "holding": [
+            "knife"
+          ]
+        },
+        {
+          "until": 0.85,
+          "holding": [
+            "spatula"
+          ]
+        },
+        {
+          "until": 1,
+          "holding": [
+            "plate"
+          ]
+        }
+      ]
+    },
+    "准备午餐": {
+      "used": [
+        "knife",
+        "cutting_board",
+        "pan",
+        "spatula",
+        "rice_cooker"
+      ],
+      "nearby": [
+        "cutting_board",
+        "pan"
+      ],
+      "phases": [
+        {
+          "until": 0.35,
+          "holding": [
+            "knife"
+          ]
+        },
+        {
+          "until": 0.85,
+          "holding": [
+            "spatula"
+          ]
+        },
+        {
+          "until": 1,
+          "holding": [
+            "plate"
+          ]
+        }
+      ]
+    },
+    "准备晚餐": {
+      "used": [
+        "knife",
+        "cutting_board",
+        "pan",
+        "spatula",
+        "rice_cooker"
+      ],
+      "nearby": [
+        "cutting_board",
+        "pan"
+      ],
+      "phases": [
+        {
+          "until": 0.35,
+          "holding": [
+            "knife"
+          ]
+        },
+        {
+          "until": 0.85,
+          "holding": [
+            "spatula"
+          ]
+        },
+        {
+          "until": 1,
+          "holding": [
+            "plate"
+          ]
+        }
+      ]
+    },
+    "吃早餐": {
+      "used": [
+        "bowl",
+        "chopsticks",
+        "plate"
+      ],
+      "nearby": [
+        "bowl",
+        "plate"
+      ],
+      "phases": [
+        {
+          "until": 1,
+          "holding": [
+            "chopsticks",
+            "bowl"
+          ]
+        }
+      ]
+    },
+    "吃午餐": {
+      "used": [
+        "bowl",
+        "chopsticks",
+        "plate"
+      ],
+      "nearby": [
+        "bowl",
+        "plate"
+      ],
+      "phases": [
+        {
+          "until": 1,
+          "holding": [
+            "chopsticks",
+            "bowl"
+          ]
+        }
+      ]
+    },
+    "吃晚餐": {
+      "used": [
+        "bowl",
+        "chopsticks",
+        "plate"
+      ],
+      "nearby": [
+        "bowl",
+        "plate"
+      ],
+      "phases": [
+        {
+          "until": 1,
+          "holding": [
+            "chopsticks",
+            "bowl"
+          ]
+        }
+      ]
+    },
+    "饭后喝饮品": {
+      "used": [
+        "water_cup"
+      ],
+      "nearby": [],
+      "phases": [
+        {
+          "until": 1,
+          "holding": [
+            "water_cup"
+          ]
+        }
+      ]
+    },
+    "喝水": {
+      "used": [
+        "water_cup"
+      ],
+      "nearby": [],
+      "phases": [
+        {
+          "until": 1,
+          "holding": [
+            "water_cup"
+          ]
+        }
+      ]
+    },
+    "收拾餐具": {
+      "used": [
+        "bowl",
+        "dish_sponge",
+        "dish_soap"
+      ],
+      "nearby": [
+        "sink",
+        "dish_soap"
+      ],
+      "phases": [
+        {
+          "until": 1,
+          "holding": [
+            "bowl",
+            "dish_sponge"
+          ]
+        }
+      ],
+      "location": "厨房"
+    },
+    "洗衣服": {
+      "used": [
+        "washing_machine",
+        "dirty_clothes",
+        "laundry_detergent"
+      ],
+      "nearby": [
+        "laundry_basket",
+        "washing_machine"
+      ],
+      "phases": [
+        {
+          "until": 0.2,
+          "holding": [
+            "dirty_clothes"
+          ]
+        },
+        {
+          "until": 1,
+          "holding": []
+        }
+      ],
+      "location": "阳台"
+    },
+    "晾衣服": {
+      "used": [
+        "hanger",
+        "clothes_pegs",
+        "drying_clothes"
+      ],
+      "nearby": [
+        "drying_rack"
+      ],
+      "phases": [
+        {
+          "until": 1,
+          "holding": [
+            "hanger",
+            "clothes_pegs"
+          ]
+        }
+      ],
+      "location": "阳台"
+    },
+    "收衣服": {
+      "used": [
+        "drying_clothes",
+        "hanger"
+      ],
+      "nearby": [
+        "drying_rack"
+      ],
+      "phases": [
+        {
+          "until": 1,
+          "holding": [
+            "drying_clothes"
+          ]
+        }
+      ],
+      "location": "阳台"
+    },
+    "打扫卫生": {
+      "used": [
+        "broom",
+        "mop",
+        "cleaning_cloth"
+      ],
+      "nearby": [],
+      "phases": [
+        {
+          "until": 0.35,
+          "holding": [
+            "broom"
+          ]
+        },
+        {
+          "until": 0.75,
+          "holding": [
+            "mop"
+          ]
+        },
+        {
+          "until": 1,
+          "holding": [
+            "cleaning_cloth"
+          ]
+        }
+      ]
+    },
+    "给绿植浇水": {
+      "used": [
+        "watering_can",
+        "living_plant"
+      ],
+      "nearby": [
+        "living_plant"
+      ],
+      "phases": [
+        {
+          "until": 1,
+          "holding": [
+            "watering_can"
+          ]
+        }
+      ]
+    },
+    "磨豆煮咖啡": {
+      "used": [
+        "coffee_grinder",
+        "coffee_maker",
+        "coffee_beans",
+        "coffee_cup"
+      ],
+      "nearby": [
+        "coffee_grinder",
+        "coffee_maker"
+      ],
+      "phases": [
+        {
+          "until": 0.3,
+          "holding": [
+            "coffee_beans"
+          ]
+        },
+        {
+          "until": 0.7,
+          "holding": []
+        },
+        {
+          "until": 1,
+          "holding": [
+            "coffee_cup"
+          ]
+        }
+      ],
+      "location": "厨房"
+    },
+    "看书": {
+      "used": [
+        "book",
+        "bookmark"
+      ],
+      "nearby": [
+        "bookshelf",
+        "reading_chair"
+      ],
+      "phases": [
+        {
+          "until": 1,
+          "holding": [
+            "book"
+          ]
+        }
+      ]
+    },
+    "写日记": {
+      "used": [
+        "diary",
+        "pen"
+      ],
+      "nearby": [
+        "desk",
+        "desk_lamp"
+      ],
+      "phases": [
+        {
+          "until": 1,
+          "holding": [
+            "pen",
+            "diary"
+          ]
+        }
+      ],
+      "location": "卧室"
+    },
+    "给宝宝讲故事": {
+      "used": [
+        "story_book"
+      ],
+      "nearby": [
+        "baby_crib"
+      ],
+      "phases": [
+        {
+          "until": 1,
+          "holding": [
+            "story_book"
+          ]
+        }
+      ]
+    },
+    "看电影": {
+      "used": [
+        "tv",
+        "remote"
+      ],
+      "nearby": [
+        "tv",
+        "sofa"
+      ],
+      "phases": [
+        {
+          "until": 0.1,
+          "holding": [
+            "remote"
+          ]
+        },
+        {
+          "until": 1,
+          "holding": []
+        }
+      ]
+    },
+    "看剧": {
+      "used": [
+        "tv",
+        "remote"
+      ],
+      "nearby": [
+        "tv",
+        "sofa"
+      ],
+      "phases": [
+        {
+          "until": 0.1,
+          "holding": [
+            "remote"
+          ]
+        },
+        {
+          "until": 1,
+          "holding": []
+        }
+      ]
+    },
+    "看综艺": {
+      "used": [
+        "tv",
+        "remote"
+      ],
+      "nearby": [
+        "tv",
+        "sofa"
+      ],
+      "phases": [
+        {
+          "until": 0.1,
+          "holding": [
+            "remote"
+          ]
+        },
+        {
+          "until": 1,
+          "holding": []
+        }
+      ]
+    },
+    "玩 Switch": {
+      "used": [
+        "switch",
+        "switch_controller"
+      ],
+      "nearby": [
+        "tv"
+      ],
+      "phases": [
+        {
+          "until": 1,
+          "holding": [
+            "switch_controller"
+          ]
+        }
+      ]
+    },
+    "玩 PS5": {
+      "used": [
+        "ps5",
+        "ps5_controller"
+      ],
+      "nearby": [
+        "tv"
+      ],
+      "phases": [
+        {
+          "until": 1,
+          "holding": [
+            "ps5_controller"
+          ]
+        }
+      ]
+    },
+    "玩 Xbox": {
+      "used": [
+        "xbox",
+        "xbox_controller"
+      ],
+      "nearby": [
+        "tv"
+      ],
+      "phases": [
+        {
+          "until": 1,
+          "holding": [
+            "xbox_controller"
+          ]
+        }
+      ]
+    },
+    "刷手机": {
+      "used": [
+        "phone"
+      ],
+      "nearby": [
+        "sofa"
+      ],
+      "phases": [
+        {
+          "until": 1,
+          "holding": [
+            "phone"
+          ]
+        }
+      ]
+    },
+    "冥想": {
+      "used": [
+        "yoga_mat",
+        "sports_towel"
+      ],
+      "nearby": [
+        "yoga_mat"
+      ],
+      "phases": []
+    },
+    "瑜伽": {
+      "used": [
+        "yoga_mat",
+        "sports_towel"
+      ],
+      "nearby": [
+        "yoga_mat"
+      ],
+      "phases": []
+    },
+    "有氧运动": {
+      "used": [
+        "yoga_mat",
+        "sports_towel"
+      ],
+      "nearby": [
+        "yoga_mat"
+      ],
+      "phases": []
+    },
+    "健身环运动": {
+      "used": [
+        "exercise_ring",
+        "switch",
+        "tv"
+      ],
+      "nearby": [
+        "tv",
+        "yoga_mat"
+      ],
+      "phases": [
+        {
+          "until": 1,
+          "holding": [
+            "exercise_ring"
+          ]
+        }
+      ]
+    },
+    "泡澡": {
+      "used": [
+        "bath_towel",
+        "body_wash"
+      ],
+      "nearby": [
+        "bathtub",
+        "shower"
+      ],
+      "phases": [
+        {
+          "until": 0.9,
+          "holding": []
+        },
+        {
+          "until": 1,
+          "holding": [
+            "bath_towel"
+          ]
+        }
+      ],
+      "location": "浴室"
+    },
+    "洗澡": {
+      "used": [
+        "bath_towel",
+        "body_wash"
+      ],
+      "nearby": [
+        "bathtub",
+        "shower"
+      ],
+      "phases": [
+        {
+          "until": 0.9,
+          "holding": []
+        },
+        {
+          "until": 1,
+          "holding": [
+            "bath_towel"
+          ]
+        }
+      ],
+      "location": "浴室"
+    },
+    "敷面膜": {
+      "used": [
+        "face_mask"
+      ],
+      "nearby": [
+        "sofa"
+      ],
+      "phases": [
+        {
+          "until": 0.15,
+          "holding": [
+            "face_mask"
+          ]
+        },
+        {
+          "until": 1,
+          "holding": []
+        }
+      ]
+    },
+    "给宝宝做辅食": {
+      "used": [
+        "food_blender",
+        "baby_bowl",
+        "baby_spoon"
+      ],
+      "nearby": [
+        "food_blender",
+        "baby_bowl"
+      ],
+      "phases": [
+        {
+          "until": 0.5,
+          "holding": []
+        },
+        {
+          "until": 1,
+          "holding": [
+            "baby_bowl",
+            "baby_spoon"
+          ]
+        }
+      ],
+      "location": "厨房"
+    },
+    "烘焙": {
+      "used": [
+        "oven",
+        "mixing_bowl",
+        "whisk",
+        "baking_tray"
+      ],
+      "nearby": [
+        "oven",
+        "mixing_bowl"
+      ],
+      "phases": [
+        {
+          "until": 0.5,
+          "holding": [
+            "whisk"
+          ]
+        },
+        {
+          "until": 0.7,
+          "holding": [
+            "baking_tray"
+          ]
+        },
+        {
+          "until": 1,
+          "holding": []
+        }
+      ],
+      "location": "厨房"
+    },
+    "带宝宝去公园": {
+      "used": [
+        "baby_stroller",
+        "baby_cloth"
+      ],
+      "nearby": [
+        "baby_stroller"
+      ],
+      "phases": [
+        {
+          "until": 1,
+          "holding": []
+        }
+      ]
+    },
+    "带宝宝去公园晒太阳": {
+      "used": [
+        "baby_stroller",
+        "baby_cloth"
+      ],
+      "nearby": [
+        "baby_stroller"
+      ],
+      "phases": [
+        {
+          "until": 1,
+          "holding": []
+        }
+      ]
+    },
+    "去超市看看": {
+      "used": [
+        "shopping_bag",
+        "keys"
+      ],
+      "nearby": [
+        "store_basket"
+      ],
+      "phases": [
+        {
+          "until": 1,
+          "holding": [
+            "shopping_bag"
+          ]
+        }
+      ]
+    },
+    "去超市补货": {
+      "used": [
+        "shopping_bag",
+        "keys"
+      ],
+      "nearby": [
+        "store_basket"
+      ],
+      "phases": [
+        {
+          "until": 1,
+          "holding": [
+            "shopping_bag"
+          ]
+        }
+      ]
+    },
+    "去超市补食材": {
+      "used": [
+        "shopping_bag",
+        "keys"
+      ],
+      "nearby": [
+        "store_basket"
+      ],
+      "phases": [
+        {
+          "until": 1,
+          "holding": [
+            "shopping_bag"
+          ]
+        }
+      ]
+    },
+    "查看库存": {
+      "used": [],
+      "nearby": [
+        "fridge"
+      ],
+      "phases": []
+    },
+    "查看食材": {
+      "used": [],
+      "nearby": [
+        "fridge"
+      ],
+      "phases": []
+    },
+    "查看库存，需要时去超市补货": {
+      "used": [],
+      "nearby": [
+        "fridge"
+      ],
+      "phases": []
+    },
+    "查看食材，需要时去超市补货": {
+      "used": [],
+      "nearby": [
+        "fridge"
+      ],
+      "phases": []
+    }
+  }
+}

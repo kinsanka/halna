@@ -1,0 +1,5 @@
+name: halna_proactive
+version: 1.0.0
+description: Owner-only proactive wake, sleep and do-not-disturb controls. No model hooks or MCP.
+kind: standalone
+provides_tools: [halna_proactive_schedule, halna_proactive_status]

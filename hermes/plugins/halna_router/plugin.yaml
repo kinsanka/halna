@@ -1,0 +1,29 @@
+name: halna_router
+version: 1.2.1
+description: Contextual GPT/Grok routing through native Hermes LLM execution middleware.
+author: Local profile
+kind: standalone
+provides_hooks:
+  - pre_llm_call
+config_schema:
+  voice_model:
+    type: str
+    default: gpt-6.2-sol
+  work_model:
+    type: str
+    default: gpt-6.2-sol
+  adult_model:
+    type: str
+    default: grok-4.6
+  classifier_model:
+    type: str
+    default: gpt-6.2-sol
+  classifier_effort:
+    type: str
+    default: low
+  classifier_timeout:
+    type: int
+    default: 12
+  idle_seconds:
+    type: int
+    default: 1800

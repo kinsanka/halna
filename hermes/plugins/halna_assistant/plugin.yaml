@@ -1,0 +1,4 @@
+name: halna_assistant
+version: 1.1.1
+description: Personal check-in state only; knowledge and daily notes use bundled Hermes skills.
+provides_hooks: [pre_llm_call]

@@ -1,0 +1,1576 @@
+{
+  "ingredients": [
+    {
+      "name": "西红柿",
+      "group": "vegetable",
+      "rotation_days": 4
+    },
+    {
+      "name": "土豆",
+      "group": "vegetable",
+      "rotation_days": 4
+    },
+    {
+      "name": "豆角",
+      "group": "vegetable",
+      "rotation_days": 4
+    },
+    {
+      "name": "西兰花",
+      "group": "vegetable",
+      "rotation_days": 4
+    },
+    {
+      "name": "生菜",
+      "group": "vegetable",
+      "rotation_days": 4
+    },
+    {
+      "name": "黄瓜",
+      "group": "vegetable",
+      "rotation_days": 4
+    },
+    {
+      "name": "茄子",
+      "group": "vegetable",
+      "rotation_days": 4
+    },
+    {
+      "name": "蘑菇",
+      "group": "vegetable",
+      "rotation_days": 4
+    },
+    {
+      "name": "胡萝卜",
+      "group": "vegetable",
+      "rotation_days": 4
+    },
+    {
+      "name": "牛肉",
+      "group": "protein",
+      "rotation_days": 3
+    },
+    {
+      "name": "猪肉",
+      "group": "protein",
+      "rotation_days": 3
+    },
+    {
+      "name": "鸡肉",
+      "group": "protein",
+      "rotation_days": 3
+    },
+    {
+      "name": "鸡蛋",
+      "group": "protein",
+      "rotation_days": 7
+    },
+    {
+      "name": "葱",
+      "group": "seasoning",
+      "rotation_days": 7
+    }
+  ],
+  "drinks": [
+    "牛奶",
+    "酸奶",
+    "豆浆",
+    "果汁"
+  ],
+  "recipes": [
+    {
+      "name": "西红柿炒鸡蛋",
+      "ingredients": [
+        "西红柿",
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "黄瓜炒鸡蛋",
+      "ingredients": [
+        "黄瓜",
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "蘑菇炒鸡蛋",
+      "ingredients": [
+        "蘑菇",
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "胡萝卜炒鸡蛋",
+      "ingredients": [
+        "胡萝卜",
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "西兰花炒鸡蛋",
+      "ingredients": [
+        "西兰花",
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "生菜炒鸡蛋",
+      "ingredients": [
+        "生菜",
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "土豆丝炒鸡蛋",
+      "ingredients": [
+        "土豆",
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "豆角炒鸡蛋",
+      "ingredients": [
+        "豆角",
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "茄子炒鸡蛋",
+      "ingredients": [
+        "茄子",
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "葱花炒鸡蛋",
+      "ingredients": [
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "蒸鸡蛋羹",
+      "ingredients": [
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "西红柿鸡蛋汤",
+      "ingredients": [
+        "西红柿",
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "黄瓜鸡蛋汤",
+      "ingredients": [
+        "黄瓜",
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "蘑菇鸡蛋汤",
+      "ingredients": [
+        "蘑菇",
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "生菜鸡蛋汤",
+      "ingredients": [
+        "生菜",
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "胡萝卜鸡蛋饼",
+      "ingredients": [
+        "胡萝卜",
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "土豆鸡蛋饼",
+      "ingredients": [
+        "土豆",
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "西红柿厚蛋烧",
+      "ingredients": [
+        "西红柿",
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "土豆西红柿鸡蛋汤",
+      "ingredients": [
+        "土豆",
+        "西红柿",
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "什锦蔬菜炒鸡蛋",
+      "ingredients": [
+        "西红柿",
+        "蘑菇",
+        "胡萝卜",
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "红烧肉",
+      "ingredients": [
+        "猪肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "回锅肉",
+      "ingredients": [
+        "猪肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "西红柿炒猪肉",
+      "ingredients": [
+        "西红柿",
+        "猪肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "土豆炖猪肉",
+      "ingredients": [
+        "土豆",
+        "猪肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "土豆丝炒肉",
+      "ingredients": [
+        "土豆",
+        "猪肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "豆角炒肉",
+      "ingredients": [
+        "豆角",
+        "猪肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "豆角炖土豆肉",
+      "ingredients": [
+        "豆角",
+        "土豆",
+        "猪肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "西兰花炒肉",
+      "ingredients": [
+        "西兰花",
+        "猪肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "黄瓜炒肉",
+      "ingredients": [
+        "黄瓜",
+        "猪肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "茄子炒肉",
+      "ingredients": [
+        "茄子",
+        "猪肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "肉末茄子",
+      "ingredients": [
+        "茄子",
+        "猪肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "蘑菇炒肉",
+      "ingredients": [
+        "蘑菇",
+        "猪肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "胡萝卜炒肉",
+      "ingredients": [
+        "胡萝卜",
+        "猪肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "生菜包肉",
+      "ingredients": [
+        "生菜",
+        "猪肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "肉末豆角",
+      "ingredients": [
+        "豆角",
+        "猪肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "肉末土豆",
+      "ingredients": [
+        "土豆",
+        "猪肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "肉末蘑菇",
+      "ingredients": [
+        "蘑菇",
+        "猪肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "西红柿土豆猪肉汤",
+      "ingredients": [
+        "西红柿",
+        "土豆",
+        "猪肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "木须肉简化版",
+      "ingredients": [
+        "猪肉",
+        "鸡蛋",
+        "黄瓜",
+        "胡萝卜",
+        "蘑菇",
+        "葱"
+      ]
+    },
+    {
+      "name": "肉末蒸蛋",
+      "ingredients": [
+        "猪肉",
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "番茄肉末蒸蛋",
+      "ingredients": [
+        "西红柿",
+        "猪肉",
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "猪肉炖豆角茄子",
+      "ingredients": [
+        "豆角",
+        "茄子",
+        "猪肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "猪肉炒西兰花胡萝卜",
+      "ingredients": [
+        "西兰花",
+        "胡萝卜",
+        "猪肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "西红柿炖牛肉",
+      "ingredients": [
+        "西红柿",
+        "牛肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "土豆炖牛肉",
+      "ingredients": [
+        "土豆",
+        "牛肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "胡萝卜炖牛肉",
+      "ingredients": [
+        "胡萝卜",
+        "牛肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "西红柿土豆牛肉汤",
+      "ingredients": [
+        "西红柿",
+        "土豆",
+        "牛肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "土豆胡萝卜炖牛肉",
+      "ingredients": [
+        "土豆",
+        "胡萝卜",
+        "牛肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "西兰花炒牛肉",
+      "ingredients": [
+        "西兰花",
+        "牛肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "黄瓜炒牛肉",
+      "ingredients": [
+        "黄瓜",
+        "牛肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "蘑菇炒牛肉",
+      "ingredients": [
+        "蘑菇",
+        "牛肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "豆角炒牛肉",
+      "ingredients": [
+        "豆角",
+        "牛肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "茄子炒牛肉",
+      "ingredients": [
+        "茄子",
+        "牛肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "牛肉滑蛋",
+      "ingredients": [
+        "牛肉",
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "番茄牛肉滑蛋",
+      "ingredients": [
+        "西红柿",
+        "牛肉",
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "牛肉炒蛋",
+      "ingredients": [
+        "牛肉",
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "生菜牛肉卷",
+      "ingredients": [
+        "生菜",
+        "牛肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "西红柿蘑菇牛肉汤",
+      "ingredients": [
+        "西红柿",
+        "蘑菇",
+        "牛肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "胡萝卜西兰花炒牛肉",
+      "ingredients": [
+        "胡萝卜",
+        "西兰花",
+        "牛肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "西红柿炒鸡肉",
+      "ingredients": [
+        "西红柿",
+        "鸡肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "土豆炖鸡肉",
+      "ingredients": [
+        "土豆",
+        "鸡肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "土豆胡萝卜炖鸡",
+      "ingredients": [
+        "土豆",
+        "胡萝卜",
+        "鸡肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "豆角炖鸡",
+      "ingredients": [
+        "豆角",
+        "鸡肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "西兰花炒鸡肉",
+      "ingredients": [
+        "西兰花",
+        "鸡肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "黄瓜炒鸡丁",
+      "ingredients": [
+        "黄瓜",
+        "鸡肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "蘑菇炖鸡",
+      "ingredients": [
+        "蘑菇",
+        "鸡肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "小鸡炖蘑菇",
+      "ingredients": [
+        "鸡肉",
+        "蘑菇",
+        "葱"
+      ]
+    },
+    {
+      "name": "茄子炒鸡肉",
+      "ingredients": [
+        "茄子",
+        "鸡肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "胡萝卜炒鸡肉",
+      "ingredients": [
+        "胡萝卜",
+        "鸡肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "生菜鸡肉卷",
+      "ingredients": [
+        "生菜",
+        "鸡肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "鸡肉炒蛋",
+      "ingredients": [
+        "鸡肉",
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "番茄鸡肉滑蛋",
+      "ingredients": [
+        "西红柿",
+        "鸡肉",
+        "鸡蛋",
+        "葱"
+      ]
+    },
+    {
+      "name": "宫保鸡丁家常简化版",
+      "ingredients": [
+        "鸡肉",
+        "黄瓜",
+        "胡萝卜",
+        "葱"
+      ]
+    },
+    {
+      "name": "黄焖鸡家常简化版",
+      "ingredients": [
+        "鸡肉",
+        "蘑菇",
+        "土豆",
+        "葱"
+      ]
+    },
+    {
+      "name": "番茄鸡肉汤",
+      "ingredients": [
+        "西红柿",
+        "鸡肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "蘑菇土豆炖鸡",
+      "ingredients": [
+        "蘑菇",
+        "土豆",
+        "鸡肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "西兰花胡萝卜炒鸡肉",
+      "ingredients": [
+        "西兰花",
+        "胡萝卜",
+        "鸡肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "酸辣土豆丝",
+      "ingredients": [
+        "土豆",
+        "葱"
+      ]
+    },
+    {
+      "name": "清炒土豆片",
+      "ingredients": [
+        "土豆",
+        "葱"
+      ]
+    },
+    {
+      "name": "西红柿炒土豆片",
+      "ingredients": [
+        "西红柿",
+        "土豆",
+        "葱"
+      ]
+    },
+    {
+      "name": "土豆炖豆角",
+      "ingredients": [
+        "土豆",
+        "豆角",
+        "葱"
+      ]
+    },
+    {
+      "name": "干煸豆角",
+      "ingredients": [
+        "豆角",
+        "葱"
+      ]
+    },
+    {
+      "name": "豆角炒茄子",
+      "ingredients": [
+        "豆角",
+        "茄子",
+        "葱"
+      ]
+    },
+    {
+      "name": "豆角炒蘑菇",
+      "ingredients": [
+        "豆角",
+        "蘑菇",
+        "葱"
+      ]
+    },
+    {
+      "name": "地三鲜简化版",
+      "ingredients": [
+        "茄子",
+        "土豆",
+        "豆角",
+        "葱"
+      ]
+    },
+    {
+      "name": "红烧茄子",
+      "ingredients": [
+        "茄子",
+        "葱"
+      ]
+    },
+    {
+      "name": "鱼香茄子素版",
+      "ingredients": [
+        "茄子",
+        "葱"
+      ]
+    },
+    {
+      "name": "茄子烧土豆",
+      "ingredients": [
+        "茄子",
+        "土豆",
+        "葱"
+      ]
+    },
+    {
+      "name": "西红柿炒茄子",
+      "ingredients": [
+        "西红柿",
+        "茄子",
+        "葱"
+      ]
+    },
+    {
+      "name": "清炒西兰花",
+      "ingredients": [
+        "西兰花",
+        "葱"
+      ]
+    },
+    {
+      "name": "西兰花炒蘑菇",
+      "ingredients": [
+        "西兰花",
+        "蘑菇",
+        "葱"
+      ]
+    },
+    {
+      "name": "西兰花炒胡萝卜",
+      "ingredients": [
+        "西兰花",
+        "胡萝卜",
+        "葱"
+      ]
+    },
+    {
+      "name": "西红柿炒西兰花",
+      "ingredients": [
+        "西红柿",
+        "西兰花",
+        "葱"
+      ]
+    },
+    {
+      "name": "清炒生菜",
+      "ingredients": [
+        "生菜",
+        "葱"
+      ]
+    },
+    {
+      "name": "蚝油生菜",
+      "ingredients": [
+        "生菜",
+        "葱"
+      ]
+    },
+    {
+      "name": "凉拌黄瓜",
+      "ingredients": [
+        "黄瓜",
+        "葱"
+      ]
+    },
+    {
+      "name": "黄瓜炒蘑菇",
+      "ingredients": [
+        "黄瓜",
+        "蘑菇",
+        "葱"
+      ]
+    },
+    {
+      "name": "黄瓜炒胡萝卜",
+      "ingredients": [
+        "黄瓜",
+        "胡萝卜",
+        "葱"
+      ]
+    },
+    {
+      "name": "凉拌黄瓜胡萝卜",
+      "ingredients": [
+        "黄瓜",
+        "胡萝卜",
+        "葱"
+      ]
+    },
+    {
+      "name": "西红柿炒蘑菇",
+      "ingredients": [
+        "西红柿",
+        "蘑菇",
+        "葱"
+      ]
+    },
+    {
+      "name": "蘑菇炒胡萝卜",
+      "ingredients": [
+        "蘑菇",
+        "胡萝卜",
+        "葱"
+      ]
+    },
+    {
+      "name": "蘑菇炒生菜",
+      "ingredients": [
+        "蘑菇",
+        "生菜",
+        "葱"
+      ]
+    },
+    {
+      "name": "西红柿生菜汤",
+      "ingredients": [
+        "西红柿",
+        "生菜",
+        "葱"
+      ]
+    },
+    {
+      "name": "西红柿土豆汤",
+      "ingredients": [
+        "西红柿",
+        "土豆",
+        "葱"
+      ]
+    },
+    {
+      "name": "蔬菜汤",
+      "ingredients": [
+        "西红柿",
+        "土豆",
+        "胡萝卜",
+        "蘑菇",
+        "葱"
+      ]
+    },
+    {
+      "name": "蔬菜沙拉",
+      "ingredients": [
+        "生菜",
+        "黄瓜",
+        "西红柿",
+        "胡萝卜"
+      ]
+    },
+    {
+      "name": "大拌菜",
+      "ingredients": [
+        "生菜",
+        "黄瓜",
+        "西红柿",
+        "胡萝卜",
+        "葱"
+      ]
+    },
+    {
+      "name": "西红柿炖豆角",
+      "ingredients": [
+        "西红柿",
+        "豆角",
+        "葱"
+      ]
+    },
+    {
+      "name": "土豆蘑菇汤",
+      "ingredients": [
+        "土豆",
+        "蘑菇",
+        "葱"
+      ]
+    },
+    {
+      "name": "胡萝卜蘑菇汤",
+      "ingredients": [
+        "胡萝卜",
+        "蘑菇",
+        "葱"
+      ]
+    },
+    {
+      "name": "清炒什锦蔬菜",
+      "ingredients": [
+        "西兰花",
+        "胡萝卜",
+        "蘑菇",
+        "生菜",
+        "葱"
+      ]
+    },
+    {
+      "name": "西红柿茄子土豆煲",
+      "ingredients": [
+        "西红柿",
+        "茄子",
+        "土豆",
+        "葱"
+      ]
+    },
+    {
+      "name": "家常乱炖",
+      "ingredients": [
+        "西红柿",
+        "土豆",
+        "豆角",
+        "茄子",
+        "猪肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "牛肉炖蔬菜",
+      "ingredients": [
+        "牛肉",
+        "土豆",
+        "胡萝卜",
+        "西红柿",
+        "葱"
+      ]
+    },
+    {
+      "name": "鸡肉炖蔬菜",
+      "ingredients": [
+        "鸡肉",
+        "土豆",
+        "胡萝卜",
+        "蘑菇",
+        "葱"
+      ]
+    },
+    {
+      "name": "猪肉炖蔬菜",
+      "ingredients": [
+        "猪肉",
+        "土豆",
+        "豆角",
+        "茄子",
+        "葱"
+      ]
+    },
+    {
+      "name": "西红柿土豆鸡肉炖",
+      "ingredients": [
+        "西红柿",
+        "土豆",
+        "鸡肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "蘑菇豆角土豆炖肉",
+      "ingredients": [
+        "蘑菇",
+        "豆角",
+        "土豆",
+        "猪肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "什锦炒肉（西兰花、蘑菇、胡萝卜、猪肉、葱）",
+      "ingredients": [
+        "西兰花",
+        "蘑菇",
+        "胡萝卜",
+        "猪肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "什锦炒肉（西兰花、蘑菇、胡萝卜、牛肉、葱）",
+      "ingredients": [
+        "西兰花",
+        "蘑菇",
+        "胡萝卜",
+        "牛肉",
+        "葱"
+      ]
+    },
+    {
+      "name": "什锦炒肉（西兰花、蘑菇、胡萝卜、鸡肉、葱）",
+      "ingredients": [
+        "西兰花",
+        "蘑菇",
+        "胡萝卜",
+        "鸡肉",
+        "葱"
+      ]
+    }
+  ],
+  "baby_food": [
+    {
+      "name": "土豆泥",
+      "ingredients": [
+        "土豆"
+      ]
+    },
+    {
+      "name": "胡萝卜泥",
+      "ingredients": [
+        "胡萝卜"
+      ]
+    },
+    {
+      "name": "西兰花泥",
+      "ingredients": [
+        "西兰花"
+      ]
+    },
+    {
+      "name": "西红柿泥",
+      "ingredients": [
+        "西红柿"
+      ]
+    },
+    {
+      "name": "黄瓜泥",
+      "ingredients": [
+        "黄瓜"
+      ]
+    },
+    {
+      "name": "生菜泥",
+      "ingredients": [
+        "生菜"
+      ]
+    },
+    {
+      "name": "茄子泥",
+      "ingredients": [
+        "茄子"
+      ]
+    },
+    {
+      "name": "蘑菇泥",
+      "ingredients": [
+        "蘑菇"
+      ]
+    },
+    {
+      "name": "豆角泥",
+      "ingredients": [
+        "豆角"
+      ]
+    },
+    {
+      "name": "鸡蛋黄泥",
+      "ingredients": [
+        "鸡蛋"
+      ]
+    },
+    {
+      "name": "鸡肉泥",
+      "ingredients": [
+        "鸡肉"
+      ]
+    },
+    {
+      "name": "猪肉泥",
+      "ingredients": [
+        "猪肉"
+      ]
+    },
+    {
+      "name": "牛肉泥",
+      "ingredients": [
+        "牛肉"
+      ]
+    },
+    {
+      "name": "西红柿土豆泥",
+      "ingredients": [
+        "西红柿",
+        "土豆"
+      ]
+    },
+    {
+      "name": "胡萝卜土豆泥",
+      "ingredients": [
+        "胡萝卜",
+        "土豆"
+      ]
+    },
+    {
+      "name": "西兰花土豆泥",
+      "ingredients": [
+        "西兰花",
+        "土豆"
+      ]
+    },
+    {
+      "name": "蘑菇鸡肉泥",
+      "ingredients": [
+        "蘑菇",
+        "鸡肉"
+      ]
+    },
+    {
+      "name": "胡萝卜牛肉泥",
+      "ingredients": [
+        "胡萝卜",
+        "牛肉"
+      ]
+    },
+    {
+      "name": "土豆猪肉泥",
+      "ingredients": [
+        "土豆",
+        "猪肉"
+      ]
+    },
+    {
+      "name": "西红柿鸡蛋黄泥",
+      "ingredients": [
+        "西红柿",
+        "鸡蛋"
+      ]
+    }
+  ],
+  "activities": {
+    "morning": [
+      {
+        "name": "去超市看看",
+        "minutes": 35,
+        "items": [],
+        "action": "shopping",
+        "location": "超市",
+        "weight": 1
+      },
+      {
+        "name": "打扫卫生",
+        "minutes": 25,
+        "items": [
+          "清洁工具"
+        ],
+        "action": "activity",
+        "location": "家里",
+        "weight": 1
+      },
+      {
+        "name": "洗衣服、晾衣服",
+        "minutes": 45,
+        "items": [],
+        "action": "wash",
+        "location": "家里",
+        "weight": 1
+      },
+      {
+        "name": "带宝宝去公园晒太阳",
+        "minutes": 40,
+        "items": [
+          "婴儿车"
+        ],
+        "action": "baby",
+        "location": "公园",
+        "weight": 1
+      },
+      {
+        "name": "给绿植浇水",
+        "minutes": 10,
+        "items": [
+          "水壶"
+        ],
+        "action": "activity",
+        "location": "家里",
+        "weight": 1
+      },
+      {
+        "name": "磨豆煮咖啡",
+        "minutes": 20,
+        "items": [
+          "咖啡豆",
+          "咖啡杯"
+        ],
+        "action": "activity",
+        "location": "家里",
+        "weight": 1
+      },
+      {
+        "name": "看书",
+        "minutes": 40,
+        "items": [
+          "书"
+        ],
+        "action": "activity",
+        "location": "家里",
+        "weight": 1
+      }
+    ],
+    "afternoon": [
+      {
+        "name": "午睡",
+        "minutes": 40,
+        "items": [],
+        "action": "rest",
+        "location": "卧室",
+        "weight": 1
+      },
+      {
+        "name": "打扫卫生",
+        "minutes": 25,
+        "items": [
+          "清洁工具"
+        ],
+        "action": "activity",
+        "location": "家里",
+        "weight": 1
+      },
+      {
+        "name": "冥想",
+        "minutes": 25,
+        "items": [],
+        "action": "rest",
+        "location": "家里",
+        "weight": 1
+      },
+      {
+        "name": "瑜伽",
+        "minutes": 35,
+        "items": [
+          "瑜伽垫"
+        ],
+        "action": "activity",
+        "location": "家里",
+        "weight": 1
+      },
+      {
+        "name": "看看宝宝",
+        "minutes": 15,
+        "items": [],
+        "action": "baby",
+        "location": "家里",
+        "weight": 1
+      },
+      {
+        "name": "给宝宝听音乐",
+        "minutes": 25,
+        "items": [
+          "音箱"
+        ],
+        "action": "baby",
+        "location": "家里",
+        "weight": 1
+      },
+      {
+        "name": "看电影",
+        "minutes": 90,
+        "items": [
+          "电视"
+        ],
+        "action": "activity",
+        "location": "家里",
+        "weight": 1
+      },
+      {
+        "name": "看书",
+        "minutes": 40,
+        "items": [
+          "书"
+        ],
+        "action": "activity",
+        "location": "家里",
+        "weight": 1
+      },
+      {
+        "name": "有氧运动",
+        "minutes": 30,
+        "items": [],
+        "action": "activity",
+        "location": "家里",
+        "weight": 1
+      },
+      {
+        "name": "玩 Switch",
+        "minutes": 35,
+        "items": [
+          "Switch"
+        ],
+        "action": "activity",
+        "location": "家里",
+        "weight": 1
+      },
+      {
+        "name": "玩 PS5",
+        "minutes": 40,
+        "items": [
+          "PS5"
+        ],
+        "action": "activity",
+        "location": "家里",
+        "weight": 1
+      },
+      {
+        "name": "玩 Xbox",
+        "minutes": 40,
+        "items": [
+          "Xbox"
+        ],
+        "action": "activity",
+        "location": "家里",
+        "weight": 1
+      }
+    ],
+    "evening": [
+      {
+        "name": "带宝宝去公园",
+        "minutes": 40,
+        "items": [
+          "婴儿车"
+        ],
+        "action": "baby",
+        "location": "公园",
+        "weight": 1
+      },
+      {
+        "name": "给宝宝做辅食",
+        "minutes": 15,
+        "items": [
+          "辅食碗"
+        ],
+        "action": "baby_food",
+        "location": "厨房",
+        "weight": 1
+      },
+      {
+        "name": "看书",
+        "minutes": 35,
+        "items": [
+          "书"
+        ],
+        "action": "activity",
+        "location": "家里",
+        "weight": 1
+      },
+      {
+        "name": "烘焙",
+        "minutes": 40,
+        "items": [
+          "烤箱"
+        ],
+        "action": "activity",
+        "location": "家里",
+        "weight": 1
+      },
+      {
+        "name": "收衣服",
+        "minutes": 10,
+        "items": [
+          "晾晒的衣服"
+        ],
+        "action": "collect",
+        "location": "阳台",
+        "weight": 1
+      },
+      {
+        "name": "刷手机",
+        "minutes": 20,
+        "items": [
+          "手机"
+        ],
+        "action": "activity",
+        "location": "家里",
+        "weight": 1
+      },
+      {
+        "name": "健身环运动",
+        "minutes": 30,
+        "items": [
+          "健身环"
+        ],
+        "action": "activity",
+        "location": "家里",
+        "weight": 1
+      },
+      {
+        "name": "泡澡",
+        "minutes": 30,
+        "items": [],
+        "action": "rest",
+        "location": "浴室",
+        "weight": 1
+      }
+    ],
+    "night": [
+      {
+        "name": "敷面膜",
+        "minutes": 20,
+        "items": [
+          "面膜"
+        ],
+        "action": "rest",
+        "location": "家里",
+        "weight": 1
+      },
+      {
+        "name": "给宝宝讲故事",
+        "minutes": 20,
+        "items": [
+          "故事书"
+        ],
+        "action": "baby",
+        "location": "家里",
+        "weight": 1
+      },
+      {
+        "name": "看书",
+        "minutes": 40,
+        "items": [
+          "书"
+        ],
+        "action": "activity",
+        "location": "家里",
+        "weight": 1
+      },
+      {
+        "name": "写日记",
+        "minutes": 20,
+        "items": [
+          "日记本"
+        ],
+        "action": "activity",
+        "location": "家里",
+        "weight": 1
+      },
+      {
+        "name": "看剧",
+        "minutes": 40,
+        "items": [
+          "电视"
+        ],
+        "action": "activity",
+        "location": "家里",
+        "weight": 1
+      },
+      {
+        "name": "看综艺",
+        "minutes": 40,
+        "items": [
+          "电视"
+        ],
+        "action": "activity",
+        "location": "家里",
+        "weight": 1
+      }
+    ]
+  },
+  "rooms": {
+    "家里": [
+      "沙发",
+      "绿植"
+    ],
+    "浴室": [
+      "洗手台",
+      "镜子"
+    ],
+    "卧室": [
+      "床",
+      "床头灯"
+    ],
+    "厨房": [
+      "灶台",
+      "冰箱"
+    ],
+    "餐桌": [
+      "餐桌",
+      "椅子"
+    ],
+    "阳台": [
+      "晾衣架",
+      "绿植"
+    ],
+    "超市": [
+      "货架",
+      "购物篮"
+    ],
+    "公园": [
+      "步道",
+      "长椅"
+    ]
+  }
+}

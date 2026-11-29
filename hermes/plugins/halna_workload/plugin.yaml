@@ -1,0 +1,24 @@
+name: halna_workload
+version: 1.0.0
+description: Native Codex web search with optional routing for distinct chat and analysis models.
+author: Local profile
+kind: standalone
+provides_hooks:
+  - pre_llm_call
+provides_middleware:
+  - llm_execution
+provides_web_providers:
+  - halna-openai-search
+config_schema:
+  daily_model:
+    type: str
+    default: gpt-6.2-sol
+  deep_model:
+    type: str
+    default: gpt-6.2-sol
+  classifier_model:
+    type: str
+    default: gpt-6.2-sol
+  search_model:
+    type: str
+    default: gpt-6.2-sol
