@@ -173,20 +173,25 @@ class LiveFeishuTests(BridgeFixture):
             hook = context.register_hook.call_args.args[1]
             life = LifeClient()
             with patch.dict(os.environ, {"HALNA_PHONE_FRONTEND": "1", "HALNA_PHONE_OWNER": "1"}):
-                for text in ("【通话开始】", "【电话连接事件】等待", "【通话中飞书事件】"):
+                for text in ("【电话连接事件】等待", "【通话中飞书事件】"):
                     self.assertIsNone(hook(user_message=text, platform="cli"))
                     self.assertIsNone(life.capture(user_message=text, platform="cli", turn_id="fixture"))
+                self.assertIsNone(hook(user_message="【通话开始】", platform="cli"))
+                opening_life = life.capture(user_message="【通话开始】", platform="cli", turn_id="fixture")
+                self.assertIsNotNone(opening_life)
+                self.assertIn("fixture", opening_life["context"])
                 assistant.return_value.reply.assert_not_called()
-                request.assert_not_called()
+                self.assertEqual([c.args[0] for c in request.call_args_list], ["context"])
                 hook(user_message="暂停提醒", platform="cli")
                 life.capture(user_message="暂停提醒", platform="cli", turn_id="fixture")
                 assistant.return_value.reply.assert_called_once_with("暂停提醒")
-                self.assertEqual(request.call_count, 2)
+                self.assertEqual(request.call_count, 3)
             with patch.dict(os.environ, {"HALNA_PHONE_FRONTEND": "1", "HALNA_PHONE_OWNER": "0"}):
                 self.assertIsNone(hook(user_message="暂停提醒", platform="cli"))
                 self.assertIsNone(life.capture(user_message="暂停提醒", platform="cli", turn_id="fixture"))
+                self.assertIsNone(life.capture(user_message="【通话开始】", platform="cli", turn_id="fixture"))
                 self.assertEqual(assistant.return_value.reply.call_count, 1)
-                self.assertEqual(request.call_count, 2)
+                self.assertEqual(request.call_count, 3)
 
 
 class DuplexTests(unittest.TestCase):

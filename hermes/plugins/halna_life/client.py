@@ -29,16 +29,21 @@ class LifeClient:
     def capture(self, *, user_message="", platform="", parent_session_id="", session_id="", turn_id="", **kwargs):
         if parent_session_id:
             return None
+        synthetic_opening = False
         if os.environ.get("HALNA_PHONE_FRONTEND") == "1":
             if os.environ.get("HALNA_PHONE_OWNER") != "1":
                 return None
-            if str(user_message).startswith(("【通话开始】", "【电话连接事件】", "【通话中飞书事件】")):
+            text_msg = str(user_message)
+            if text_msg.startswith(("【电话连接事件】", "【通话中飞书事件】")):
                 return None
+            if text_msg.startswith("【通话开始】"):
+                synthetic_opening = True
         # The native host invokes this once per conversation turn; the API receipt
         # remains idempotent if the same turn is replayed by the host.
         start = time.monotonic()
         try:
-            if user_message and str(user_message).strip() and platform not in {"cron", "scheduler", "system"} and turn_id:
+            if (not synthetic_opening and user_message and str(user_message).strip()
+                    and platform not in {"cron", "scheduler", "system"} and turn_id):
                 digest = hashlib.sha256((str(session_id)+":"+str(turn_id)).encode()).hexdigest()
                 self.request("commands", {"request_id":"hermes-turn-"+digest, "kind":"interaction"})
             remaining = self.timeout-(time.monotonic()-start)

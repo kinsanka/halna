@@ -843,10 +843,14 @@ def ensure_phone_session(session_name: str, model: str, reasoning: str = "low",
     """Load native context and generate this call's opening before accepting it."""
     if globals().get("NATIVE_WORKER_ENABLED", False):
         direction = "用户呼入" if incoming else ("你准备向朋友拨出" if globals().get("_FRIEND_MODE", False) else "你准备向用户拨出")
-        context = (f"【电话事件】{direction}；尚未收到本次通话内容。"
-                   "结合当前关系和已有真实上下文，生成一句自然开场，作为接通后第一句话。"
-                   "不预设来电原因，不声称听到本次讲话，不补写当前活动，不把历史旧话当成本次讲话。"
-                   "不提内部准备，不登记后台任务。")
+        if globals().get("_FRIEND_MODE", False):
+            context = (f"【电话事件】{direction}；尚未收到本次通话内容。"
+                       "结合当前朋友身份生成一句自然轻快的开场作为接通后第一句话。"
+                       "不预设来电原因，不声称听到本次讲话，不提内部准备，不登记后台任务。")
+        else:
+            context = (f"【电话事件】{direction}；尚未收到本次通话内容。"
+                       "请顺手结合本轮生活背景里的当前北京时间、你正在做的事、手边物件或当下状态，用一句自然随性的日常口语接起电话（带贴合当下的一处 […] 语气标签）。"
+                       "严禁套用“喂，亲爱的，我在呢”这类固定开场白，每次换一种活人切入点；不机械报字段、不编造未提供的活动、不预设来电原因、不声称听到本次讲话、不提内部准备、不登记后台任务。")
         sys.path.insert(0, str(Path.home() / ".local/lib/a7670-phone"))
         from a7670_duplex import Cancellation
         token = Cancellation()
