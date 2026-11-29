@@ -21,6 +21,7 @@ _INNER_PUNCT_RE = re.compile(r"[，,、；;：:\s]+")
 _TRAIL_FILLER_RE = re.compile(r"[啊呀呢吧嘛哦哈嗯啦哟]+$")
 _NEG_CHARS = ("不", "没", "别", "非", "无", "勿", "莫")
 _NEG_PAUSE_RE = re.compile(r"[不没别非无勿莫][，,、\s]")
+_NUM_TOKENS_RE = re.compile(r"[0-9零〇一二两三四五六七八九十百千万半]+")
 
 
 def comparable(text):
@@ -29,6 +30,17 @@ def comparable(text):
 
 
 def preview_compatible(preview_text, final_text):
+    # Compare only the newly-spoken tail when a shared multi-line prefix exists,
+    # so long accumulated `pending` text never masks a truncated final clause.
+    plines = [ln for ln in unicodedata.normalize("NFC", preview_text).splitlines() if ln.strip()]
+    flines = [ln for ln in unicodedata.normalize("NFC", final_text).splitlines() if ln.strip()]
+    if len(plines) > 1 and len(flines) > 1:
+        shared = 0
+        while shared < len(plines) - 1 and shared < len(flines) - 1 and plines[shared] == flines[shared]:
+            shared += 1
+        if shared:
+            preview_text = "\n".join(plines[shared:])
+            final_text = "\n".join(flines[shared:])
     a = comparable(preview_text)
     b = comparable(final_text)
     if not a or not b:
@@ -40,13 +52,19 @@ def preview_compatible(preview_text, final_text):
         return False
     if bool(_NEG_PAUSE_RE.search(a)) != bool(_NEG_PAUSE_RE.search(b)):
         return False
+    # Reject any numeric/date/time change ("就是十" vs "就是11月30号的早上9点").
+    if _NUM_TOKENS_RE.findall(a) != _NUM_TOKENS_RE.findall(b):
+        return False
     sa = _TRAIL_FILLER_RE.sub("", _INNER_PUNCT_RE.sub("", a))
     sb = _TRAIL_FILLER_RE.sub("", _INNER_PUNCT_RE.sub("", b))
     if not sa or not sb:
         return False
     if sa == sb:
         return True
-    if min(len(sa), len(sb)) >= 6 and difflib.SequenceMatcher(None, sa, sb).ratio() >= 0.88:
+    # Never accept a preview if the caller kept speaking meaningfully past it.
+    if len(sb) > len(sa) + 1:
+        return False
+    if min(len(sa), len(sb)) >= 6 and difflib.SequenceMatcher(None, sa, sb).ratio() >= 0.92:
         return True
     return False
 
@@ -387,7 +405,7 @@ class NativeEngine:
 
 class PreviewCoordinator:
     """Up to three speculative previews per utterance after 200 ms of stable partial text."""
-    def __init__(self, engine, stable_seconds=.20, min_chars=2, max_attempts=3, *, feishu_context=None):
+    def __init__(self, engine, stable_seconds=.35, min_chars=4, max_attempts=3, *, feishu_context=None):
         self.engine = engine
         self.stable_seconds, self.min_chars = stable_seconds, min_chars
         self.max_attempts = max_attempts

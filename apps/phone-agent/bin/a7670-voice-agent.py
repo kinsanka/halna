@@ -1381,9 +1381,12 @@ def run_duplex_turns(audio: Audio, modem: Modem, args: argparse.Namespace,
                 pending = "\n".join(part for part in (pending, transcript) if part)
                 prompt = pending
             else:
-                idle_count = idle_count + 1 if getattr(capture, 'idle_timeout', False) else 0
-                prompt = (f"【电话连接事件】连续第 {idle_count} 次无声等待超时，本次等待 {args.listen_timeout:g} 秒；通话仍连通。" if idle_count else
-                          "【电话连接事件】本轮最终识别结果为空，通话仍连通；没有可确认的用户话语。")
+                if not getattr(capture, 'idle_timeout', False):
+                    # Ignore brief [empty] STT blips (e.g. AEC/barge-in transition noise) instead of
+                    # making Halna awkwardly re-greet mid-conversation.
+                    continue
+                idle_count += 1
+                prompt = f"【电话连接事件】连续第 {idle_count} 次无声等待超时，本次等待 {args.listen_timeout:g} 秒；通话仍连通。"
             batch = live.batch() if live and (nonvoice or actual_utterance) else ()
             feishu_context = feishu_prompt(batch)
             accepts_task = not nonvoice and bool(transcript)
@@ -1549,7 +1552,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--turns", type=int, default=-1, help="negative keeps chatting until hangup; 0 plays opening only")
     parser.add_argument("--listen-timeout", type=float, default=30)
     parser.add_argument("--max-speech", type=float, default=20)
-    parser.add_argument("--silence-ms", type=int, default=420)
+    parser.add_argument("--silence-ms", type=int, default=650)
     parser.add_argument("--no-interruptions", dest="interruptions", action="store_false",
                         help="rollback to sequential listening/playback")
     parser.add_argument("--no-native-worker", action="store_true", help="rollback to per-turn CLI")
