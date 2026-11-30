@@ -388,13 +388,18 @@ class Modem:
         log("hangup unconfirmed: check modem call state")
 
 
+_VOCAL_CONTENT_TAG_RE = re.compile(
+    r"\[(?:歌唱|唱歌|清唱|哼唱|轻唱|singing|humming)\s*[:：]([^\]]+)\]",
+    re.I,
+)
 _CUE_STRIP_RE = re.compile(r"\[[^\]]*\]|（[^）]*）|\([^)]*\)")
 _SPEAKABLE_CHAR_RE = re.compile(r"[0-9A-Za-z\u4e00-\u9fff\u3400-\u4dbf]")
 
 
 def _speakable_len(text: str) -> int:
+    vocal_lyrics = " ".join(_VOCAL_CONTENT_TAG_RE.findall(text))
     stripped = _CUE_STRIP_RE.sub("", text)
-    return len(_SPEAKABLE_CHAR_RE.findall(stripped))
+    return len(_SPEAKABLE_CHAR_RE.findall(stripped)) + len(_SPEAKABLE_CHAR_RE.findall(vocal_lyrics))
 
 
 class PhoneTextChunker:
@@ -410,15 +415,22 @@ class PhoneTextChunker:
         self.buffer = ""
         self._emitted = 0
 
+    @staticmethod
+    def _outside_brackets(text: str, pos: int) -> bool:
+        prefix = text[:pos]
+        return prefix.count("[") <= prefix.count("]")
+
     def _next_match(self):
-        match = self.boundary.search(self.buffer)
-        if match:
+        for match in self.boundary.finditer(self.buffer):
+            if not self._outside_brackets(self.buffer, match.end()):
+                continue
             head = self.buffer[: match.end()].strip()
             if _speakable_len(head) >= self.minimum or (self._emitted == 0 and _speakable_len(head) >= 2):
                 return match
         if self._emitted == 0:
-            early = self.early_boundary.search(self.buffer)
-            if early:
+            for early in self.early_boundary.finditer(self.buffer):
+                if not self._outside_brackets(self.buffer, early.end()):
+                    continue
                 head = self.buffer[: early.end()].strip()
                 if _speakable_len(head) >= self.first_clause_min:
                     return early
