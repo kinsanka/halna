@@ -1027,6 +1027,8 @@ def speak_hermes(
     delivery_context: str = "",
     *,
     feishu_context: str = "",
+    filler_generator=None,
+    filler_utterance: str = "",
 ) -> str | None:
     chunker = PhoneTextChunker()
     sentences: queue.Queue[str | None] = queue.Queue()
@@ -1035,6 +1037,22 @@ def speak_hermes(
     task_parts: list[str] = []
     in_task = False
     task_marker = ""
+    queue_lock = threading.Lock()
+    main_started = False
+    stream_closed = False
+    main_started_event = threading.Event()
+    filler_abort = threading.Event()
+
+    def emit_main(sentence: str) -> None:
+        nonlocal main_started
+        with queue_lock:
+            if stream_closed:
+                return
+            if not main_started:
+                main_started = True
+                main_started_event.set()
+                filler_abort.set()
+            sentences.put(sentence)
 
     def worker() -> None:
         try:
@@ -1055,6 +1073,39 @@ def speak_hermes(
     thread = threading.Thread(target=worker, name="phone-tts", daemon=True)
     thread.start()
     wake = cancellation.add(lambda: sentences.put(None)) if cancellation is not None else None
+    filler_wake = cancellation.add(filler_abort.set) if cancellation is not None else None
+
+    if (
+        filler_generator is not None
+        and filler_utterance
+        and filler_generator.should_attempt(filler_utterance)
+    ):
+        turn_started = time.monotonic()
+
+        def run_filler() -> None:
+            def aborted() -> bool:
+                return (
+                    filler_abort.is_set()
+                    or main_started_event.is_set()
+                    or (cancellation is not None and cancellation.is_set())
+                )
+
+            text = filler_generator.generate(filler_utterance, abort=aborted)
+            if not text or aborted():
+                return
+            remaining = getattr(filler_generator, "min_delay", 0.0) - (time.monotonic() - turn_started)
+            if remaining > 0:
+                main_started_event.wait(timeout=remaining)
+            with queue_lock:
+                if main_started or stream_closed or aborted():
+                    log(f"filler skipped (main ready): {text}")
+                    return
+                filler_generator.remember(text)
+                log(f"filler: {text}")
+                sentences.put(text)
+
+        threading.Thread(target=run_filler, name="phone-filler", daemon=True).start()
+
     try:
         for delta in hermes_stream(prompt, session_name, model, allow_background, reasoning,
                                    cancellation, delivery_context, feishu_context=feishu_context):
@@ -1083,11 +1134,15 @@ def speak_hermes(
                 safe_text = marker_buffer[:safe_length]
                 marker_buffer = marker_buffer[safe_length:]
             for sentence in chunker.feed(safe_text):
-                sentences.put(sentence)
+                emit_main(sentence)
         for sentence in chunker.flush():
-            sentences.put(sentence)
+            emit_main(sentence)
     finally:
-        sentences.put(None)
+        filler_abort.set()
+        main_started_event.set()
+        with queue_lock:
+            stream_closed = True
+            sentences.put(None)
         deadline = time.monotonic() + 60.0
         cancel_deadline: float | None = None
         while thread.is_alive():
@@ -1103,6 +1158,8 @@ def speak_hermes(
             thread.join(timeout=0.04)
         if wake is not None:
             cancellation.remove(wake)
+        if filler_wake is not None:
+            cancellation.remove(filler_wake)
     if cancellation is not None and cancellation.is_set():
         audio._tts_provider = None
         if cancellation.reason == "speech output failed" and failure:
@@ -1249,7 +1306,12 @@ def place_result_callback(
             bind_call_recipient(callback_args)
             call_id = uuid.uuid4().hex
             live = configure_call_feishu(callback_args, call_id)
-            run_duplex_turns(audio, modem, callback_args, spoken_result, False, call_id=call_id, live=live)
+            filler = configure_call_filler(callback_args)
+            try:
+                run_duplex_turns(audio, modem, callback_args, spoken_result, False, call_id=call_id, live=live, filler=filler)
+            finally:
+                if filler is not None:
+                    filler.close()
         else:
             audio.play_sentences([spoken_result])
         time.sleep(1)
@@ -1319,8 +1381,27 @@ def configure_call_feishu(args, call_id):
     return LiveFeishu(HERMES_HOME, ROOT / call_id)
 
 
+def configure_call_filler(args):
+    if not getattr(args, "filler", True) or os.environ.get("HALNA_PHONE_FILLER", "1") != "1":
+        return None
+    sys.path.insert(0, str(Path.home() / ".local/lib/a7670-phone"))
+    try:
+        from a7670_filler import PhoneFillerGenerator
+    except ImportError:
+        return None
+    generator = PhoneFillerGenerator(
+        model=getattr(args, "filler_model", None),
+        min_delay=getattr(args, "filler_delay", 0.45),
+        friend_mode=friend_call(args.phone_session),
+        log=log,
+    )
+    if not generator.enabled:
+        return None
+    return generator
+
+
 def run_duplex_turns(audio: Audio, modem: Modem, args: argparse.Namespace,
-                     opening: str, allow_background: bool, *, call_id, live=None) -> Path | None:
+                     opening: str, allow_background: bool, *, call_id, live=None, filler=None) -> Path | None:
     sys.path.insert(0, str(Path.home() / ".local/lib/a7670-phone"))
     from a7670_duplex import Cancellation, NONVOICE_READY
     interrupted = False
@@ -1405,12 +1486,20 @@ def run_duplex_turns(audio: Audio, modem: Modem, args: argparse.Namespace,
             batch = live.batch() if live and (nonvoice or actual_utterance) else ()
             feishu_context = feishu_prompt(batch)
             accepts_task = not nonvoice and bool(transcript)
+            preview_ready = bool(
+                engine is not None
+                and getattr(engine, "next_preview", None) is not None
+                and getattr(engine.next_preview, "first_text", None) is not None
+            )
+            turn_filler = filler if (accepts_task and not preview_ready) else None
             if not nonvoice:
                 capture.bind(token)
             try:
                 task = speak_hermes(audio, prompt, args.phone_session, args.hermes_model,
                                     allow_background and accepts_task,
-                                    args.hermes_reasoning, token, context, feishu_context=feishu_context)
+                                    args.hermes_reasoning, token, context, feishu_context=feishu_context,
+                                    filler_generator=turn_filler,
+                                    filler_utterance=transcript if turn_filler is not None else "")
             finally:
                 capture.unbind(token)
             interrupted = token.is_set()
@@ -1462,6 +1551,7 @@ def run_call(args: argparse.Namespace) -> Path | None:
     )
     try:
         live = configure_call_feishu(args, call_id)
+        filler = configure_call_filler(args)
         if args.turns != 0 or not opening:
             generated = ensure_phone_session(
                 session_name, args.hermes_model, args.hermes_reasoning, incoming=args.answer,
@@ -1479,7 +1569,7 @@ def run_call(args: argparse.Namespace) -> Path | None:
         else:
             modem.dial(args.call)
         if getattr(args, "interruptions", False):
-            return run_duplex_turns(audio, modem, args, opening, allow_background, call_id=call_id, live=live)
+            return run_duplex_turns(audio, modem, args, opening, allow_background, call_id=call_id, live=live, filler=filler)
         audio.play_sentences([opening])
         idle_count = 0
         for _ in call_turns(args.turns):
@@ -1511,6 +1601,8 @@ def run_call(args: argparse.Namespace) -> Path | None:
                 args.hermes_model,
                 allow_background,
                 args.hermes_reasoning,
+                filler_generator=filler,
+                filler_utterance=transcript,
             )
             if task == globals().get("END_CALL_MARKER", "[[END_CALL]]"):
                 return None  # Execute only the model's decision after completed speech.
@@ -1521,6 +1613,8 @@ def run_call(args: argparse.Namespace) -> Path | None:
                     return path
         return None
     finally:
+        if "filler" in locals() and filler is not None:
+            filler.close()
         if modem.fd is not None:
             modem.hangup()
             modem.close()
@@ -1572,6 +1666,13 @@ def parse_args() -> argparse.Namespace:
                         help="rollback to sequential listening/playback")
     parser.add_argument("--no-native-worker", action="store_true", help="rollback to per-turn CLI")
     parser.add_argument("--no-preemptive", action="store_true", help="disable partial-transcript previews")
+    parser.add_argument("--no-filler", dest="filler", action="store_false",
+                        help="disable real-time contextual waiting fillers")
+    parser.set_defaults(filler=True)
+    parser.add_argument("--filler-model", default=os.environ.get("HALNA_PHONE_FILLER_MODEL", "deepseek-chat"),
+                        help="fast model for live waiting fillers (default: %(default)s)")
+    parser.add_argument("--filler-delay", type=float, default=0.45,
+                        help="minimum wait seconds before committing a live filler (default: %(default)s)")
     parser.add_argument("--interruption-ms", type=int, default=240,
                         help="speech window before interrupting a response")
     parser.set_defaults(interruptions=True)
