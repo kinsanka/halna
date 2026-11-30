@@ -1728,15 +1728,18 @@ def run_duplex_turns(audio: Audio, modem: Modem, args: argparse.Namespace,
                 last_assistant_text = "".join(spoken_turn)
             interrupted = token.is_set()
             record(token, "feishu" if nonvoice else "response")
+            if interrupted:
+                if song_started and token.turn_completed:
+                    # Spoken intro already completed before song playback; do not replay old prompt if interrupted mid-song.
+                    initial_feishu = ""
+                    if batch:
+                        live.acknowledge(batch)
+                    pending = ""
+                continue  # Never execute a task extracted from an interrupted answer.
             if token.turn_completed:
                 initial_feishu = ""
                 if batch:
                     live.acknowledge(batch)
-                if song_started:
-                    # Spoken intro already completed before song playback; do not replay old prompt if interrupted mid-song.
-                    pending = ""
-            if interrupted:
-                continue  # Never execute a task extracted from an interrupted answer.
             if nonvoice:
                 continue
             pending = ""
