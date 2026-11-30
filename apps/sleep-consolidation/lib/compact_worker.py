@@ -60,8 +60,8 @@ def _summarize(home: Path, payload: dict) -> dict:
 
 
 def _apply(home: Path, request: dict) -> dict:
-    from persistence.conversation.messages import NewMessage, TranscriptRead, TranscriptView
-    from persistence.conversation.types import MessageId, SessionId, Watermark
+    from persistence.conversation.messages import NewMessage, TranscriptRead, TranscriptView, Watermark
+    from persistence.core.identity import MessageId, SessionId
     from persistence_assembly import open_persistence, profile_scope
 
     session_id = SessionId(str(request["session_id"]))
