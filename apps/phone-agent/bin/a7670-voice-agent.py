@@ -388,11 +388,8 @@ class Modem:
         log("hangup unconfirmed: check modem call state")
 
 
-_VOCAL_CONTENT_TAG_RE = re.compile(
-    r"\[(?:歌唱|唱歌|清唱|哼唱|轻唱|singing|humming)\s*[:：]([^\]]+)\]",
-    re.I,
-)
-_CUE_STRIP_RE = re.compile(r"\[[^\]]*\]|（[^）]*）|\([^)]*\)")
+_VOCAL_CONTENT_TAG_RE = re.compile(r"[\[［][^\]］]{1,32}[:：]([^\]］]+)[\]］]")
+_CUE_STRIP_RE = re.compile(r"[\[［][^\]］]*[\]］]|（[^）]*）|\([^)]*\)")
 _SPEAKABLE_CHAR_RE = re.compile(r"[0-9A-Za-z\u4e00-\u9fff\u3400-\u4dbf]")
 
 
@@ -418,7 +415,8 @@ class PhoneTextChunker:
     @staticmethod
     def _outside_brackets(text: str, pos: int) -> bool:
         prefix = text[:pos]
-        return prefix.count("[") <= prefix.count("]")
+        return (prefix.count("[") <= prefix.count("]")
+                and prefix.count("［") <= prefix.count("］"))
 
     def _next_match(self):
         for match in self.boundary.finditer(self.buffer):
@@ -501,7 +499,8 @@ class PhoneElevenLabsStreamer:
                 httpx_client=self._http_client,
                 **_elevenlabs_environment_kwargs(self.section),
             )
-        options = dict(text=text, voice_id=self.section["voice_id"],
+        tts_text = text.replace("［", "[").replace("］", "]")
+        options = dict(text=tts_text, voice_id=self.section["voice_id"],
                        model_id=self.section["streaming_model_id"], output_format="pcm_24000")
         # Phone-only delivery; v4 uses these two settings, not style/speed.
         settings = self.section.get("voice_settings") or {}
