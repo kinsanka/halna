@@ -97,20 +97,46 @@ class _FakeHTTPClient:
 
 class FillerUnitTests(unittest.TestCase):
     def test_should_attempt_filters_goodbyes_and_system_events(self) -> None:
-        for skip in ("", "   ", "好，拜拜。", "拜拜", "晚安啦", "嗯", "好的", "没事", "【电话连接事件】超时"):
+        for skip in (
+            "",
+            "   ",
+            "好，拜拜。",
+            "拜拜",
+            "晚安啦",
+            "嗯",
+            "好的",
+            "没事",
+            "好的好的，收到收到。",
+            "好的好的，没问题。",
+            "嗯，好啊好啊。",
+            "那没事，我就挂了啊。",
+            "【电话连接事件】超时",
+        ):
             self.assertFalse(should_attempt_filler(skip), f"should skip {skip!r}")
-        for keep in ("我想听你唱歌了。", "帮我想想晚上吃什么好。", "我今天摔了一跤，膝盖好疼。"):
+        for keep in ("我想听你唱歌了。", "帮我想想晚上吃什么好。", "我今天摔了一跤，膝盖好疼。", "吃了，得一盆吧？"):
             self.assertTrue(should_attempt_filler(keep), f"should attempt {keep!r}")
 
     def test_sanitize_filler_normalizes_and_guards(self) -> None:
-        self.assertEqual(sanitize_filler("[thoughtful] 嗯……我想想"), "[thoughtful] 嗯……我想想")
-        self.assertEqual(sanitize_filler("嗯，我再想想[softly]"), "[softly] 嗯，我再想想")
+        self.assertEqual(sanitize_filler("[thoughtful] 嗯……我想想"), "[thoughtful] 嗯……我想想……")
+        self.assertEqual(sanitize_filler("嗯，我想想[softly]"), "[softly] 嗯，我想想……")
         self.assertEqual(sanitize_filler("［softly］ 哎呀……"), "[softly] 哎呀……")
-        self.assertEqual(sanitize_filler("NONE"), "")
-        self.assertEqual(sanitize_filler("none."), "")
-        self.assertEqual(sanitize_filler("好的 [[END_CALL]]"), "")
-        self.assertEqual(sanitize_filler("（轻笑）嗯……"), "")
-        self.assertEqual(sanitize_filler("[warmly] 晚上我觉得我们可以吃火锅或者烤肉呀"), "")
+        # Dramatic tags are clamped to [softly] so there is no emotional whiplash into the main reply.
+        self.assertEqual(sanitize_filler("[gasp] 哇！"), "[softly] 哇……")
+        self.assertEqual(sanitize_filler("[playfully] 诶？"), "[softly] 诶……")
+        # Closed opinions / clash phrases are rejected.
+        for bad in (
+            "NONE",
+            "none.",
+            "好的 [[END_CALL]]",
+            "（轻笑）嗯……",
+            "[warmly] 哎呀那就好",
+            "[curious] 哎呀真的假的",
+            "[playfully] 哇，这么多啊？",
+            "[softly] 嗯……别急嘛",
+            "[warmly] 嘿，等我一下",
+            "[warmly] 晚上我觉得我们可以吃火锅或者烤肉呀",
+        ):
+            self.assertEqual(sanitize_filler(bad), "", f"should reject {bad!r}")
 
     def test_resolve_key_from_dotenv(self) -> None:
         tmp = Path(self._testMethodName + ".env")
@@ -126,15 +152,16 @@ class FillerUnitTests(unittest.TestCase):
             tmp.unlink(missing_ok=True)
 
     def test_generator_streams_and_isolates_friend_mode(self) -> None:
-        fake = _FakeHTTPClient(_FakeSSEResponse(["[thoughtful] ", "嗯……", "我想想"]))
+        fake = _FakeHTTPClient(_FakeSSEResponse(["[thoughtful] ", "嗯……", "我想想……"]))
         gen = PhoneFillerGenerator(api_key="sk-test", friend_mode=True, http_client=fake)
-        out = gen.generate("帮我查一下明天天气怎么样")
-        self.assertEqual(out, "[thoughtful] 嗯……我想想")
+        out = gen.generate("帮我查一下明天天气怎么样", last_assistant="你刚才说什么呀？")
+        self.assertEqual(out, "[thoughtful] 嗯……我想想……")
         system_msg = fake.calls[0]["json"]["messages"][0]["content"]
         self.assertNotIn("哈尔娜", system_msg)
         self.assertNotIn("伴侣", system_msg)
+        self.assertIn("你刚才说什么呀？", fake.calls[0]["json"]["messages"][1]["content"])
         gen.remember(out)
-        self.assertIn("嗯……我想想", gen._build_messages("再来一个问题")[1]["content"])
+        self.assertIn("嗯……我想想……", gen._build_messages("再来一个问题")[1]["content"])
 
     def test_generator_aborts_mid_stream(self) -> None:
         fake = _FakeHTTPClient(_FakeSSEResponse(["[softly] ", "嗯……", "我想想"], delay=0.05))
@@ -142,6 +169,15 @@ class FillerUnitTests(unittest.TestCase):
         flag = threading.Event()
         threading.Timer(0.03, flag.set).start()
         self.assertEqual(gen.generate("帮我想想办法", abort=flag.is_set), "")
+
+    def test_chunker_keeps_punct_clusters_and_strips_stage_parens(self) -> None:
+        mod = _load_voice_agent_module()
+        chunker = mod.PhoneTextChunker()
+        emitted = chunker.feed("一盆？！亲爱的，你这是煮面还是给一支队伍开饭呀。") + chunker.flush()
+        self.assertEqual(emitted[0], "一盆？！")
+        self.assertTrue(emitted[1].startswith("亲爱的"))
+        spoken = list(mod.phone_spoken_sentences(["（笑着）收到就好。", "（轻叹）真是拿你没办法。"]))
+        self.assertEqual(spoken, ["收到就好。", "真是拿你没办法。"])
 
 
 class SpeakHermesFillerRaceTests(unittest.TestCase):
@@ -166,7 +202,7 @@ class SpeakHermesFillerRaceTests(unittest.TestCase):
             def should_attempt(self, utterance: str) -> bool:
                 return should_attempt_filler(utterance)
 
-            def generate(self, utterance: str, abort=None) -> str:
+            def generate(self, utterance: str, abort=None, *, last_assistant: str = "") -> str:
                 deadline = time.monotonic() + filler_delay
                 while time.monotonic() < deadline:
                     if abort and abort():

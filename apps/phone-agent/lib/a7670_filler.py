@@ -1,10 +1,11 @@
 """Real-time contextual spoken filler generator for phone call wait gaps.
 
 Runs in parallel with the primary Hermes phone turn using a fast, zero-history
-chat completion (default: DeepSeek `deepseek-chat`) so callers hear a natural
-short vocal reaction (e.g. "[thoughtful] 嗯……我想想") while a slow primary turn
-is still thinking. Never writes into Hermes session history and aborts cleanly
-if the primary reply becomes ready first or the caller barges in.
+chat completion (default: DeepSeek `deepseek-chat`) so callers hear a natural,
+open-ended vocal lead-in (e.g. "[warmly] 嗯……", "[gasp] 哇……", "[thoughtful] 唔，我想想……")
+while a slow primary turn is still thinking. Strictly avoids complete opinions,
+questions, or closing statements so the transition into the primary reply never
+repeats or contradicts it.
 """
 from __future__ import annotations
 
@@ -19,7 +20,7 @@ from typing import Callable
 
 DEFAULT_FILLER_MODEL = "deepseek-chat"
 DEFAULT_FILLER_BASE_URL = "https://api.deepseek.com"
-DEFAULT_FILLER_MIN_DELAY = 0.45
+DEFAULT_FILLER_MIN_DELAY = 0.25
 DEFAULT_FILLER_TIMEOUT = 1.6
 
 _LEADING_TAG_RE = re.compile(r"^\s*(\[[A-Za-z][A-Za-z0-9 ,._'-]{0,31}\])\s*")
@@ -27,33 +28,41 @@ _ANY_TAG_RE = re.compile(r"\[[A-Za-z][A-Za-z0-9 ,._'-]{0,31}\]")
 _SPEAKABLE_RE = re.compile(r"[\u4e00-\u9fffA-Za-z0-9]")
 _INNER_SKIP_PUNCT_RE = re.compile(r"[\s，,、。\.！!？\?~～…]+")
 _NONE_RE = re.compile(r"^NONE(?:$|[\s:：\.。!！,，])")
-_SKIP_UTTERANCE_RE = re.compile(
-    r"^(?:那)?(?:好|嗯|行)?(?:"
-    r"好|好的|好呀|好哒|好嘞|行|行吧|嗯|嗯嗯|哦|噢|啊|哈+|嘿+|"
-    r"拜拜|再见|先挂了|挂了|挂吧|晚安|安安|"
-    r"没事|没事了|算了|不用了|知道了|明白|收到|喂|在吗|听得到吗"
-    r")[啊呀呢吧嘛哦啦哟哈]*$"
+_GOODBYE_INTENT_RE = re.compile(r"(?:拜拜|再见|晚安|先挂了|先挂|挂了|挂吧|挂电话|不聊了|先这样|下次聊|回头聊)")
+_SHORT_ACK_ATOM = (
+    r"(?:那|嗯|哦|噢|啊|唉|行|好|好的|好呀|好啊|好哒|好嘞|行吧|可以|没问题|"
+    r"收到|明白|知道了|知道啦|没事|没事了|算了|不用了|哈+|嘿+|哼+|喂|在吗|听得到吗)"
+    r"[啊呀呢吧嘛哦啦哟哈]*"
 )
+_SKIP_UTTERANCE_RE = re.compile(rf"^(?:{_SHORT_ACK_ATOM}){{1,4}}$")
+
+# Words that signal a closed statement, opinion, or pushback that can clash with the primary reply.
+_CLASH_PHRASE_RE = re.compile(r"(?:别急|等我一下|稍等一下|那就好|放心|真的假的|这么多|好嘞|好的)")
+# Keep filler delivery low-amplitude so transitioning into the main reply never feels like emotional whiplash.
+_GENTLE_FILLER_TAGS = frozenset({"[softly]", "[thoughtful]", "[warmly]"})
 
 OWNER_FILLER_SYSTEM_PROMPT = (
     "你是电话里的25岁伴侣哈尔娜（Halna），正在和亲密伴侣通电话。"
-    "对方刚说完话，你的主大脑还在思考回复，请立刻脱口而出一个极短、极其自然的中文过渡反应（2到7个字），垫住空档。\n"
-    "规则：\n"
-    "1. 开头带一个贴合语境的简短英文声音标签，例如 [softly]、[thoughtful]、[warmly]、[playfully]、[curious]、[chuckles softly]，标签后空一格接中文。\n"
-    "2. 绝不回答正题、绝不下结论、绝不复述长句、绝不输出 Markdown 或中文括号旁白。\n"
-    "3. 贴合语境自然变化：对方提问/求助/让你想事情时可用「嗯……我想想」「唔，等我想一下」「好的，等我看看」「让我想想看」；"
-    "对方起哄/逗你/点歌时可用「哎呀，我想想」「唔……好呀」；"
-    "对方倾诉不舒服/难过/委屈/吐槽时只用轻柔共情如「哎呀……」「嗯……」，绝不说「好呀」「好的」。\n"
-    "4. 如果对方在道别（拜拜/晚安/挂了）或只是极短敷衍，只输出 NONE。\n"
-    "5. 只输出这一行本身，不要任何解释。"
+    "对方刚说完话，你的主大脑还在组织完整回答，你需要立刻先发出一个极其简短、轻柔平稳、开放式拖音的「听到了/正要开口」过渡气口（1到5个字），后面紧接着就是主回复。\n"
+    "严格规则：\n"
+    "1. 情绪必须克制平稳、低起伏，绝不做大起大落的夸张反应，避免和后面的主回复产生情绪割裂！\n"
+    "2. 开头只能从这三个轻柔声音标签里选一个：[softly]、[thoughtful]、[warmly]，标签后空一格接中文（绝不用 [gasp]、[excited]、[playfully]、[laughs]、[giggles] 等高起伏标签）。\n"
+    "3. 只能是极短开放式语气词或停顿过渡，末尾必须用「……」保留欲言又止的衔接感（绝不用句号「。」或问号「？」收尾）。\n"
+    "4. 严禁发表完整看法、严禁说结论、严禁提问题、严禁挽留或催促、严禁说「那就好」「真的假的」「好嘞」「别急嘛」「等我一下」这类容易和后面主回复撞车或打架的词。\n"
+    "5. 正确示范：\n"
+    "   - 日常闲聊/接话：[warmly] 嗯…… / [softly] 唔…… / [softly] 嗯哼……\n"
+    "   - 需要想一想/出主意/点歌：[thoughtful] 嗯……我想想…… / [thoughtful] 唔，我想想……\n"
+    "   - 听到夸张/意外的事：[softly] 诶…… / [warmly] 哇……\n"
+    "   - 对方倾诉累/晕/不舒服：[softly] 哎呀…… / [softly] 唔……\n"
+    "6. 若对方在道别（挂了/拜拜/晚安）或只是简短答应（好的/收到/没问题），只输出 NONE。\n"
+    "7. 只输出这一行本身，不要任何解释。"
 )
 
 FRIEND_FILLER_SYSTEM_PROMPT = (
     "你是电话里的友好语音助手。对方刚说完话，你正在思考回复，"
-    "请立刻输出一句极短自然的中文过渡口语（2到7个字），开头带 [softly] 或 [thoughtful]，"
-    "例如「[thoughtful] 嗯，我想想」「[softly] 好的，稍等一下」。"
-    "绝不使用亲昵称呼，绝不回答正题，不输出 Markdown 或括号旁白。"
-    "对方在道别或极短敷衍时只输出 NONE。只输出这一行。"
+    "请立刻输出一个极短开放式的中文过渡气口（1到4个字），开头带 [softly] 或 [thoughtful]，末尾用「……」，"
+    "例如「[softly] 嗯……」「[thoughtful] 嗯，我想想……」「[softly] 唔……」。"
+    "绝不使用亲昵称呼，绝不发表观点或提问，绝不用句号收尾。对方在道别或简短答应时只输出 NONE。只输出这一行。"
 )
 
 
@@ -77,19 +86,23 @@ def resolve_deepseek_api_key(env_path: Path | None = None) -> str:
 
 
 def should_attempt_filler(utterance: str) -> bool:
-    """Fast local pre-filter so we never spend an API call on goodbyes or system events."""
+    """Fast local pre-filter so we never spend an API call on goodbyes, short acks, or system events."""
     text = (utterance or "").strip()
     if not text or text.startswith("【"):
         return False
     compact = _INNER_SKIP_PUNCT_RE.sub("", text)
-    if not compact or _SKIP_UTTERANCE_RE.match(compact):
+    if not compact:
         return False
-    # At least 3 speakable characters so single-syllable noise/backchannels never trigger fillers.
+    if _SKIP_UTTERANCE_RE.match(compact):
+        return False
+    # Never stall a short farewell like "那没事，我就挂了啊" or "行，先这样吧".
+    if len(compact) <= 14 and _GOODBYE_INTENT_RE.search(compact):
+        return False
     return len(_SPEAKABLE_RE.findall(compact)) >= 3
 
 
-def sanitize_filler(raw: str, *, max_speakable_chars: int = 10) -> str:
-    """Validate and normalize a short spoken filler; return empty string if unsafe or too long."""
+def sanitize_filler(raw: str, *, max_speakable_chars: int = 5) -> str:
+    """Validate and normalize a short open-ended vocal lead-in; return '' if unsafe or closed."""
     if not raw:
         return ""
     line = ""
@@ -122,22 +135,35 @@ def sanitize_filler(raw: str, *, max_speakable_chars: int = 10) -> str:
         body = line
     body = _ANY_TAG_RE.sub("", body).strip()
     body = body.strip(" \t\"'“”‘’「」『』*`#")
-    if not body or body.upper() == "NONE":
+    if not body or _NONE_RE.match(body.upper()):
         return ""
-    # Drop stray unmatched brackets so TTS never reads raw symbols.
     if "[" in body or "]" in body:
         return ""
+    if _CLASH_PHRASE_RE.search(body):
+        return ""
+
+    # Enforce trailing open prosody so ElevenLabs never closes the sentence downward before main speech.
+    body = re.sub(r"[。\.！!？\?；;]+$", "", body).strip()
+    if not body:
+        return ""
+    if not body.endswith(("……", "…", "~", "～")):
+        body = f"{body}……"
+
+    if tag and tag.lower() not in _GENTLE_FILLER_TAGS:
+        tag = "[softly]"
+    elif tag:
+        tag = tag.lower()
 
     speakable_count = len(_SPEAKABLE_RE.findall(body))
     if speakable_count < 1 or speakable_count > max_speakable_chars:
         return ""
     if len(body) > max_speakable_chars + 6:
         return ""
-    return f"{tag} {body}" if tag else body
+    return f"{tag} {body}" if tag else f"[softly] {body}"
 
 
 class PhoneFillerGenerator:
-    """Persistent keep-alive client generating real-time short contextual fillers."""
+    """Persistent keep-alive client generating real-time short open-ended vocal lead-ins."""
 
     def __init__(
         self,
@@ -187,19 +213,30 @@ class PhoneFillerGenerator:
             )
         return self._client
 
-    def _build_messages(self, utterance: str) -> list[dict[str, str]]:
+    def _build_messages(self, utterance: str, *, last_assistant: str = "") -> list[dict[str, str]]:
         system = FRIEND_FILLER_SYSTEM_PROMPT if self.friend_mode else OWNER_FILLER_SYSTEM_PROMPT
         snippet = " ".join(utterance.strip().splitlines())[:160]
-        user_content = f"对方刚说：{snippet}"
+        parts: list[str] = []
+        if last_assistant:
+            prev = _ANY_TAG_RE.sub("", " ".join(last_assistant.strip().splitlines())).strip()[:60]
+            if prev:
+                parts.append(f"上一轮你刚说过：{prev}")
+        parts.append(f"对方刚说：{snippet}")
         if self._recent:
-            user_content += f"\n最近刚用过（请换个说法）：{' / '.join(self._recent)}"
+            parts.append(f"最近刚用过（请换个语气词）：{' / '.join(self._recent)}")
         return [
             {"role": "system", "content": system},
-            {"role": "user", "content": user_content},
+            {"role": "user", "content": "\n".join(parts)},
         ]
 
-    def generate(self, utterance: str, abort: Callable[[], bool] | None = None) -> str:
-        """Stream a short contextual filler; return empty string on abort, NONE, or error."""
+    def generate(
+        self,
+        utterance: str,
+        abort: Callable[[], bool] | None = None,
+        *,
+        last_assistant: str = "",
+    ) -> str:
+        """Stream a short open-ended vocal bridge; return empty string on abort, NONE, or error."""
         if not self.should_attempt(utterance):
             return ""
         if abort is not None and abort():
@@ -207,9 +244,9 @@ class PhoneFillerGenerator:
         started = time.monotonic()
         payload = {
             "model": self.model,
-            "messages": self._build_messages(utterance),
-            "max_tokens": 24,
-            "temperature": 0.75,
+            "messages": self._build_messages(utterance, last_assistant=last_assistant),
+            "max_tokens": 18,
+            "temperature": 0.7,
             "stream": True,
         }
         parts: list[str] = []
@@ -242,9 +279,8 @@ class PhoneFillerGenerator:
                     delta = (choices[0].get("delta") or {}).get("content")
                     if delta:
                         parts.append(str(delta))
-                        # Hard-stop streaming once we clearly have a newline or overly long reply.
                         joined = "".join(parts)
-                        if "\n" in joined or len(joined) > 48:
+                        if "\n" in joined or len(joined) > 40:
                             break
         except Exception as exc:
             if abort is None or not abort():

@@ -399,10 +399,15 @@ def _speakable_len(text: str) -> int:
     return len(_SPEAKABLE_CHAR_RE.findall(stripped)) + len(_SPEAKABLE_CHAR_RE.findall(vocal_lyrics))
 
 
+_STAGE_DIR_PAREN_RE = re.compile(
+    r"[（(]\s*(?:笑着|轻笑|笑|偷笑|坏笑|咯咯笑|嘻嘻笑|叹气|轻叹|叹了口气|小声|轻声|压低声音|贴近话筒|顿了顿|停顿|打哈欠|哼了一声|鼓嘴|嘟嘴|气鼓鼓|害羞|撒娇|温柔|认真|挑眉|眨眼|咳嗽|清嗓子|深吸一口气|笑出声)[^）)]{0,8}[）)]"
+)
+
+
 class PhoneTextChunker:
     """Cut streamed Chinese/English model text into speakable clauses with fast first-clause flush."""
 
-    boundary = re.compile(r"(?<=[。！？!?；;\.])|\n+")
+    boundary = re.compile(r"(?<=[。！？!?；;\.])(?![。！？!?；;\.])|\n+")
     early_boundary = re.compile(r"(?<=[，,、])|(?<=……)|(?<=——)")
     think = re.compile(r"<think>.*?</think>", re.I | re.S)
 
@@ -455,12 +460,12 @@ class PhoneTextChunker:
 
 
 def phone_spoken_sentences(items: Iterable[str]) -> Iterable[str]:
-    """Preserve generated phrasing and delivery; never voice executor metadata or tag-only chunks."""
+    """Preserve generated phrasing and delivery; never voice executor metadata, stage parens, or tag-only chunks."""
     for item in items:
         match = CALL_MARKER_RE.search(item)
         marker = match[0] if match else None
         spoken, separator, _ = item.partition(marker) if marker else (item, "", "")
-        spoken = spoken.strip()
+        spoken = _STAGE_DIR_PAREN_RE.sub("", spoken).strip()
         if spoken and _speakable_len(spoken) > 0:
             yield spoken
         if separator:
@@ -517,7 +522,10 @@ class PhoneElevenLabsStreamer:
                     return
                 yield chunk
             if cancellation is None or not cancellation.is_set():
-                self._previous_text = (self._previous_text + " " + text)[-1024:]
+                # Keep plain spoken text in previous_text so an earlier cue tag never fights the next sentence's tag.
+                plain = _CUE_STRIP_RE.sub("", tts_text).strip()
+                if plain:
+                    self._previous_text = (self._previous_text + " " + plain)[-1024:]
         finally:
             if hasattr(stream, "close"):
                 try:
@@ -676,26 +684,83 @@ class Audio:
                 offset += len(part)
             return True
 
+        def next_sentence_with_silence(iterator):
+            """Fetch next sentence + first audio chunk while keeping an open player fed with silence."""
+            if player is None:
+                for raw in iterator:
+                    if cancellation is not None and cancellation.is_set():
+                        return None
+                    cleaned = raw.strip()
+                    if not cleaned:
+                        continue
+                    log(f"assistant: {cleaned}")
+                    req_started = time.monotonic()
+                    stream = iter(provider.stream(cleaned, cancellation=cancellation)
+                                  if cancellation is not None else provider.stream(cleaned))
+                    first = next(stream, b"")
+                    if first:
+                        log(f"tts first audio={time.monotonic() - req_started:.3f}s model={self.tts_model}")
+                        return first, stream
+                return None
+
+            result_box: list[object] = []
+            done = threading.Event()
+
+            def prefetch() -> None:
+                try:
+                    for raw in iterator:
+                        if cancellation is not None and cancellation.is_set():
+                            return
+                        cleaned = raw.strip()
+                        if not cleaned:
+                            continue
+                        log(f"assistant: {cleaned}")
+                        req_started = time.monotonic()
+                        stream = iter(provider.stream(cleaned, cancellation=cancellation)
+                                      if cancellation is not None else provider.stream(cleaned))
+                        first = next(stream, b"")
+                        if first:
+                            log(f"tts first audio={time.monotonic() - req_started:.3f}s model={self.tts_model}")
+                            result_box.append(("ok", first, stream))
+                            return
+                    result_box.append(("eof",))
+                except BaseException as exc:
+                    result_box.append(("err", exc))
+                finally:
+                    done.set()
+
+            threading.Thread(target=prefetch, name="phone-tts-prefetch", daemon=True).start()
+            next_tick = time.monotonic()
+            while not done.is_set():
+                if cancellation is not None and cancellation.is_set():
+                    return None
+                # Feed 20 ms digital-silence frames so ALSA/SoX never hits an XRUN pop between filler and main speech.
+                player.stdin.write(silence_tail)
+                player.stdin.flush()
+                next_tick += 0.02
+                wait = next_tick - time.monotonic()
+                if wait > 0:
+                    done.wait(timeout=wait)
+            if not result_box:
+                return None
+            item = result_box[0]
+            if item[0] == "err":
+                raise item[1]
+            if item[0] == "ok":
+                return item[1], item[2]
+            return None
+
         last_tail = b""
+        sentence_iter = iter(phone_spoken_sentences(sentences))
         try:
-            for sentence in phone_spoken_sentences(sentences):
+            while True:
                 if cancellation is not None and cancellation.is_set():
                     emit_fade(last_tail)
                     return
-                sentence = sentence.strip()
-                if not sentence:
-                    continue
-                log(f"assistant: {sentence}")
-                request_started = time.monotonic()
-                stream = iter(provider.stream(sentence, cancellation=cancellation)
-                              if cancellation is not None else provider.stream(sentence))
-                first = next(stream, b"")
-                if not first:
-                    continue
-                log(
-                    f"tts first audio={time.monotonic() - request_started:.3f}s "
-                    f"model={self.tts_model}"
-                )
+                fetched = next_sentence_with_silence(sentence_iter)
+                if fetched is None:
+                    break
+                first, stream = fetched
                 if player is None:
                     player = self._player(sample_rate)
                 if cancellation is not None and cancellation.is_set():
@@ -1029,6 +1094,8 @@ def speak_hermes(
     feishu_context: str = "",
     filler_generator=None,
     filler_utterance: str = "",
+    last_assistant: str = "",
+    spoken_out: list[str] | None = None,
 ) -> str | None:
     chunker = PhoneTextChunker()
     sentences: queue.Queue[str | None] = queue.Queue()
@@ -1052,6 +1119,8 @@ def speak_hermes(
                 main_started = True
                 main_started_event.set()
                 filler_abort.set()
+            if spoken_out is not None:
+                spoken_out.append(sentence)
             sentences.put(sentence)
 
     def worker() -> None:
@@ -1090,7 +1159,11 @@ def speak_hermes(
                     or (cancellation is not None and cancellation.is_set())
                 )
 
-            text = filler_generator.generate(filler_utterance, abort=aborted)
+            text = filler_generator.generate(
+                filler_utterance,
+                abort=aborted,
+                last_assistant=last_assistant,
+            )
             if not text or aborted():
                 return
             remaining = getattr(filler_generator, "min_delay", 0.0) - (time.monotonic() - turn_started)
@@ -1391,7 +1464,7 @@ def configure_call_filler(args):
         return None
     generator = PhoneFillerGenerator(
         model=getattr(args, "filler_model", None),
-        min_delay=getattr(args, "filler_delay", 0.45),
+        min_delay=getattr(args, "filler_delay", 0.25),
         friend_mode=friend_call(args.phone_session),
         log=log,
     )
@@ -1407,6 +1480,7 @@ def run_duplex_turns(audio: Audio, modem: Modem, args: argparse.Namespace,
     interrupted = False
     pending = ""
     idle_count = 0
+    last_assistant_text = opening or ""
     initial_feishu = live.take_initial_context() if live else ""
     journal = PHONE_WORKSPACE / "delivery"
     journal.mkdir(parents=True, exist_ok=True)
@@ -1494,14 +1568,19 @@ def run_duplex_turns(audio: Audio, modem: Modem, args: argparse.Namespace,
             turn_filler = filler if (accepts_task and not preview_ready) else None
             if not nonvoice:
                 capture.bind(token)
+            spoken_turn: list[str] = []
             try:
                 task = speak_hermes(audio, prompt, args.phone_session, args.hermes_model,
                                     allow_background and accepts_task,
                                     args.hermes_reasoning, token, context, feishu_context=feishu_context,
                                     filler_generator=turn_filler,
-                                    filler_utterance=transcript if turn_filler is not None else "")
+                                    filler_utterance=transcript if turn_filler is not None else "",
+                                    last_assistant=last_assistant_text if turn_filler is not None else "",
+                                    spoken_out=spoken_turn)
             finally:
                 capture.unbind(token)
+            if spoken_turn:
+                last_assistant_text = "".join(spoken_turn)
             interrupted = token.is_set()
             record(token, "feishu" if nonvoice else "response")
             if interrupted:
@@ -1671,7 +1750,7 @@ def parse_args() -> argparse.Namespace:
     parser.set_defaults(filler=True)
     parser.add_argument("--filler-model", default=os.environ.get("HALNA_PHONE_FILLER_MODEL", "deepseek-chat"),
                         help="fast model for live waiting fillers (default: %(default)s)")
-    parser.add_argument("--filler-delay", type=float, default=0.45,
+    parser.add_argument("--filler-delay", type=float, default=0.25,
                         help="minimum wait seconds before committing a live filler (default: %(default)s)")
     parser.add_argument("--interruption-ms", type=int, default=240,
                         help="speech window before interrupting a response")
