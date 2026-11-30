@@ -25,6 +25,7 @@ from halna_proactive.scheduler import ASLEEP, voice_busy
 from files import atomic_json, lock, read_json
 from memory import (LIMITS, recorded_run, redact, render_note, save_daily_note,
                     update_memories)
+from phone_compact import compact_phone_session
 from qmd_job import Qmd, QmdError
 from transcript import owner_active, read_turns
 
@@ -145,6 +146,9 @@ def run(args, *, home=HOME, runtime=RUNTIME, phone_env=PHONE_ENV, now=None):
             log("dry_run" if args.dry_run else "skipped", decision=blocked)
             return 0
 
+        skip_phone_compact = bool(getattr(args, "skip_phone_compact", False))
+        compact_phone_only = bool(getattr(args, "compact_phone_only", False))
+
         report = {"run_date": run_day.isoformat(), "qmd": {}}
         state_ok = True
         dialogue_ok = True
@@ -158,7 +162,7 @@ def run(args, *, home=HOME, runtime=RUNTIME, phone_env=PHONE_ENV, now=None):
 
         new_turns = []
         recovered_day, recovered_timestamp = None, 0.0
-        if state_ok and not (args.qmd_only or args.skip_llm):
+        if state_ok and not (args.qmd_only or args.skip_llm or compact_phone_only):
             try:
                 recovered_day, recovered_timestamp = recorded_run(home / "memories/daily", run_day)
                 watermark = max(watermark, recovered_timestamp)
@@ -169,7 +173,7 @@ def run(args, *, home=HOME, runtime=RUNTIME, phone_env=PHONE_ENV, now=None):
             except (ValueError, OSError, sqlite3.Error):
                 dialogue_ok = False
         owner_turns = sum(turn.role == "user" for turn in new_turns)
-        if args.skip_llm or args.qmd_only:
+        if args.skip_llm or args.qmd_only or compact_phone_only:
             report["llm"] = "disabled"
         elif not (state_ok and dialogue_ok):
             report["llm"] = "state_or_dialogue_unavailable"
@@ -181,7 +185,15 @@ def run(args, *, home=HOME, runtime=RUNTIME, phone_env=PHONE_ENV, now=None):
             report["llm"] = "eligible"
 
         if args.dry_run:
-            log("dry_run", decision=report["llm"], new_owner_turns=owner_turns)
+            extra = {}
+            if not (args.qmd_only or args.skip_llm or skip_phone_compact):
+                try:
+                    extra["phone_compaction"] = compact_phone_session(
+                        home, runtime, phone_env, run_day, dry_run=True, tz=TZ
+                    )
+                except Exception:
+                    extra["phone_compaction"] = {"status": "unavailable"}
+            log("dry_run", decision=report["llm"], new_owner_turns=owner_turns, **extra)
             return 0
         log("started", llm=report["llm"])
 
@@ -197,22 +209,34 @@ def run(args, *, home=HOME, runtime=RUNTIME, phone_env=PHONE_ENV, now=None):
             report["memory_stage_error"] = True
             log("memory_stage_failed")
 
-        try:
-            qmd = Qmd(home)
-            fingerprint = qmd.run(state.get("qmd_fingerprint"), args.force_qmd
-                                  or (args.qmd_only and args.force), report["qmd"])
-            if state_ok and fingerprint is not None and fingerprint != state.get("qmd_fingerprint"):
-                state["qmd_fingerprint"] = fingerprint
-                atomic_json(runtime / "state.json", state)
-            log("qmd_complete", **report["qmd"])
-        except QmdError as exc:
-            failed = True
-            report["qmd"]["error"] = exc.args[0]
-            log("qmd_failed", **report["qmd"])
-        except Exception:
-            failed = True
-            report["qmd"]["error"] = "index_or_state_unavailable"
-            log("qmd_failed", **report["qmd"])
+        if not (args.qmd_only or args.skip_llm or skip_phone_compact):
+            try:
+                report["phone_compaction"] = compact_phone_session(
+                    home, runtime, phone_env, run_day, voice_busy_fn=voice_busy, tz=TZ
+                )
+                log("phone_compaction_complete", **report["phone_compaction"])
+            except Exception:
+                failed = True
+                report["phone_compaction"] = {"status": "failed"}
+                log("phone_compaction_failed")
+
+        if not compact_phone_only:
+            try:
+                qmd = Qmd(home)
+                fingerprint = qmd.run(state.get("qmd_fingerprint"), args.force_qmd
+                                      or (args.qmd_only and args.force), report["qmd"])
+                if state_ok and fingerprint is not None and fingerprint != state.get("qmd_fingerprint"):
+                    state["qmd_fingerprint"] = fingerprint
+                    atomic_json(runtime / "state.json", state)
+                log("qmd_complete", **report["qmd"])
+            except QmdError as exc:
+                failed = True
+                report["qmd"]["error"] = exc.args[0]
+                log("qmd_failed", **report["qmd"])
+            except Exception:
+                failed = True
+                report["qmd"]["error"] = "index_or_state_unavailable"
+                log("qmd_failed", **report["qmd"])
 
         if not args.qmd_only:
             try:
@@ -235,6 +259,8 @@ def main():
     parser.add_argument("--qmd-only", action="store_true", help="perform qmd maintenance only")
     parser.add_argument("--skip-llm", action="store_true", help="perform qmd and SQLite maintenance only")
     parser.add_argument("--force-qmd", action="store_true", help="refresh qmd even when files are unchanged")
+    parser.add_argument("--skip-phone-compact", action="store_true", help="skip nightly 3-tier phone session compaction")
+    parser.add_argument("--compact-phone-only", action="store_true", help="run 3-tier phone session compaction and SQLite maintenance only")
     try:
         return run(parser.parse_args())
     except Exception:
