@@ -51,8 +51,14 @@ BACKGROUND_MARKER = "[[BACKGROUND_TASK]]"
 FEISHU_HANDOFF_MARKER = "[[FEISHU_HANDOFF]]"
 OWNER_REQUEST_MARKER = "[[OWNER_REQUEST]]"
 END_CALL_MARKER = "[[END_CALL]]"
-CALL_MARKERS = (BACKGROUND_MARKER, FEISHU_HANDOFF_MARKER, OWNER_REQUEST_MARKER, END_CALL_MARKER)
-CALL_MARKER_RE = re.compile("|".join(map(re.escape, CALL_MARKERS)))
+PLAY_SONG_MARKER = "[[PLAY_SONG]]"
+PLAY_SONG_RE = re.compile(r"\[\[PLAY_SONG(?:\s*[:：]\s*([A-Za-z0-9_:-]+))?\]\]")
+CALL_MARKERS = (BACKGROUND_MARKER, FEISHU_HANDOFF_MARKER, OWNER_REQUEST_MARKER, END_CALL_MARKER, "[[PLAY_SONG")
+CALL_MARKER_RE = re.compile(
+    "|".join(map(re.escape, (BACKGROUND_MARKER, FEISHU_HANDOFF_MARKER, OWNER_REQUEST_MARKER, END_CALL_MARKER)))
+    + r"|"
+    + PLAY_SONG_RE.pattern
+)
 NO_TASK_CONTEXT = f"本轮不登记后台任务，不输出 {BACKGROUND_MARKER} 或 {FEISHU_HANDOFF_MARKER}。"
 OUTBOUND_ROOT = Path.home() / ".local/state/a7670-call-mode/outbound"
 REQUEST_ROOT = HERMES_HOME / "assistant/calls/待确认"
@@ -82,14 +88,22 @@ PHONE_MODE_RULES = f"""遵循当前 SOUL 与共享记忆，保持哈尔娜的性
 def load_owner_phone_rules(soul_path: Path | None = None) -> str:
     """Hot-reload ~/.hermes/PHONE_SOUL.md for owner calls while enforcing call protocol markers."""
     target = Path(soul_path) if soul_path is not None else PHONE_SOUL_PATH
+    song_rules = ""
+    try:
+        sys.path.insert(0, str(Path.home() / ".local/lib/a7670-phone"))
+        from a7670_songs import format_song_catalog_rules
+        song_rules = format_song_catalog_rules()
+    except Exception:
+        song_rules = ""
+    extra = f"\n\n{song_rules}" if song_rules else ""
     try:
         if target.is_file():
             soul = target.read_text(encoding="utf-8").strip()
             if soul:
-                return soul[:16000] + "\n\n" + PHONE_PROTOCOL_RULES
+                return soul[:16000] + "\n\n" + PHONE_PROTOCOL_RULES + extra
     except OSError:
         pass
-    return PHONE_MODE_RULES
+    return PHONE_MODE_RULES + extra
 
 
 FRIEND_CALL_RULES = f"""当前通话对象是朋友，不是你的伴侣；长期伴侣和权限所有者仍是主人。主人、身份认证、权限等是内部约束，电话里自然指代伴侣，不用程序术语讲解规则。你只爱自己的长期伴侣，恋爱与身体亲密只属于你们。保留哈尔娜的可爱、自由、小恶魔、观察力、判断和主体性，以朋友身份轻快聊天，可俏皮打趣、逗人、表现可爱；不发展恋爱、特别暧昧、性暗示、亲密举动或诱惑。拒绝对方索取亲吻、亲密称呼、恋爱承诺、性互动或替代伴侣关系；这类越界要求不登记待主人批准。尊重不想聊、不愿被调侃或需要结束的信号，不编造共同经历。轻松玩笑与越界请求按真实意图区分，不因普通礼貌、赞美或友好话语就挂断。对方停止越界则可以继续普通聊天；持续纠缠、骚扰或严重越界时，直接拒绝，简短自然结束通话，不争辩、不哄成暧昧。
@@ -407,7 +421,7 @@ _STAGE_DIR_PAREN_RE = re.compile(
 class PhoneTextChunker:
     """Cut streamed Chinese/English model text into speakable clauses with fast first-clause flush."""
 
-    boundary = re.compile(r"(?<=[。！？!?；;\.])(?![。！？!?；;\.])|\n+")
+    boundary = re.compile(r"(?<=[。！？!?；;\.\"”])(?![。！？!?；;\.\"”])|\n+")
     early_boundary = re.compile(r"(?<=[，,、])|(?<=……)|(?<=——)")
     think = re.compile(r"<think>.*?</think>", re.I | re.S)
 
@@ -420,8 +434,18 @@ class PhoneTextChunker:
     @staticmethod
     def _outside_brackets(text: str, pos: int) -> bool:
         prefix = text[:pos]
-        return (prefix.count("[") <= prefix.count("]")
-                and prefix.count("［") <= prefix.count("］"))
+        if prefix.count("[") > prefix.count("]") or prefix.count("［") > prefix.count("］"):
+            return False
+        # Keep quoted lyric spans ("..." / “...”) unbroken so singing tags stay attached to the whole verse.
+        if prefix.count('"') % 2 == 1:
+            last_q = prefix.rfind('"')
+            if pos - last_q <= 96:
+                return False
+        if prefix.count("“") > prefix.count("”"):
+            last_cq = prefix.rfind("“")
+            if pos - last_cq <= 96:
+                return False
+        return True
 
     def _next_match(self):
         for match in self.boundary.finditer(self.buffer):
@@ -798,6 +822,82 @@ class Audio:
             if cancelled and self._tts_provider is provider:
                 # A cancelled stream cannot contribute adjoining speech context.
                 self._tts_provider = None
+
+    def play_pcm_stream(self, sample_rate: int, chunks: Iterable[bytes], cancellation=None) -> None:
+        """Stream pre-rendered mono S16_LE PCM (e.g. Halna RVC singing clips) with real-time pacing & barge-in fade."""
+        if cancellation is not None and cancellation.is_set():
+            return
+        bytes_per_sec = sample_rate * 2
+        slice_bytes = max(2, int(bytes_per_sec * 0.02))
+        slice_bytes -= slice_bytes % 2
+        fade_bytes = max(slice_bytes, int(bytes_per_sec * 0.12))
+        fade_bytes -= fade_bytes % 2
+        silence_tail = b"\x00" * slice_bytes
+        lead_seconds = 0.08
+        player: Playback | None = None
+        play_started: float | None = None
+        written_bytes = 0
+        faded = False
+        last_tail = b""
+
+        def emit_fade(tail_pcm: bytes) -> None:
+            nonlocal faded
+            if faded or player is None:
+                return
+            faded = True
+            sample_tail = tail_pcm[:fade_bytes]
+            if len(sample_tail) >= 4:
+                player.stdin.write(fade_out_pcm(sample_tail, self.output_gain))
+            player.stdin.write(silence_tail)
+            player.stdin.flush()
+
+        try:
+            for chunk in chunks:
+                if cancellation is not None and cancellation.is_set():
+                    emit_fade(chunk or last_tail)
+                    return
+                if not chunk:
+                    continue
+                if player is None:
+                    player = self._player(sample_rate)
+                length = len(chunk) - (len(chunk) % 2)
+                offset = 0
+                while offset < length:
+                    if cancellation is not None and cancellation.is_set():
+                        emit_fade(chunk[offset:length] or last_tail)
+                        return
+                    if play_started is not None:
+                        target_elapsed = (written_bytes / bytes_per_sec) - lead_seconds
+                        while True:
+                            if cancellation is not None and cancellation.is_set():
+                                emit_fade(chunk[offset:length] or last_tail)
+                                return
+                            wait = target_elapsed - (time.monotonic() - play_started)
+                            if wait <= 0.002:
+                                break
+                            time.sleep(min(wait, 0.01))
+                    part = chunk[offset : offset + slice_bytes]
+                    if play_started is None:
+                        play_started = time.monotonic()
+                    player.stdin.write(scale_pcm(part, self.output_gain))
+                    player.stdin.flush()
+                    written_bytes += len(part)
+                    offset += len(part)
+                    last_tail = (last_tail + part)[-fade_bytes:]
+            if player is not None:
+                player.stdin.flush()
+        except BrokenPipeError:
+            if cancellation is None or not cancellation.is_set():
+                raise
+        finally:
+            cancelled = cancellation is not None and cancellation.is_set()
+            if player is not None:
+                if cancelled and not faded:
+                    try:
+                        emit_fade(last_tail)
+                    except OSError:
+                        pass
+                player.close(timeout=0.35 if cancelled else 10.0)
 
     def listen_once(
         self,
@@ -1204,16 +1304,22 @@ def speak_hermes(
                 marker_buffer = ""
                 safe_text = spoken
             else:
-                # Hold only an actual possible marker prefix, not 18 ordinary characters.
+                # Hold only an actual possible marker prefix (including in-progress [[PLAY_SONG: ...]]).
                 held = 0
                 for marker in CALL_MARKERS:
-                    for length in range(1, min(len(marker_buffer), len(marker) - 1) + 1):
+                    for length in range(1, min(len(marker_buffer), len(marker)) + 1):
                         if marker_buffer.endswith(marker[:length]):
                             held = max(held, length)
+                open_song = marker_buffer.rfind("[[PLAY_SONG")
+                if open_song != -1 and len(marker_buffer) - open_song <= 64:
+                    held = max(held, len(marker_buffer) - open_song)
                 safe_length = len(marker_buffer) - held
                 safe_text = marker_buffer[:safe_length]
                 marker_buffer = marker_buffer[safe_length:]
             for sentence in chunker.feed(safe_text):
+                emit_main(sentence)
+        if marker_buffer and not in_task:
+            for sentence in chunker.feed(marker_buffer):
                 emit_main(sentence)
         for sentence in chunker.flush():
             emit_main(sentence)
@@ -1252,9 +1358,30 @@ def speak_hermes(
     task = CALL_MARKER_RE.split("".join(task_parts), maxsplit=1)[0].strip(" \r\n:-")
     if task_marker == END_CALL_MARKER:
         return task_marker
+    song_match = PLAY_SONG_RE.fullmatch(task_marker) if task_marker else None
+    if song_match:
+        song_query = (song_match.group(1) or task).strip()
+        return f"{PLAY_SONG_MARKER}\n{song_query}" if song_query else None
     if task:
         return task_marker + "\n" + task
     return None
+
+
+def play_requested_song(audio: Audio, song_query: str, cancellation=None) -> bool:
+    """Play a pre-rendered Halna RVC a cappella clip in-call with full barge-in support."""
+    sys.path.insert(0, str(Path.home() / ".local/lib/a7670-phone"))
+    try:
+        from a7670_songs import iter_song_pcm, resolve_song_request
+    except ImportError:
+        return False
+    entry, want_full = resolve_song_request(song_query)
+    if entry is None:
+        log(f"song not found in catalog: {song_query!r}")
+        return False
+    log(f"playing song: {entry.song_id} ({entry.title}, full={want_full})")
+    sample_rate, chunks = iter_song_pcm(entry, full=want_full, cancellation=cancellation)
+    audio.play_pcm_stream(sample_rate, chunks, cancellation=cancellation)
+    return True
 
 
 def write_task_record(record: dict[str, object], path: Path | None = None) -> Path:
@@ -1576,6 +1703,7 @@ def run_duplex_turns(audio: Audio, modem: Modem, args: argparse.Namespace,
             if not nonvoice:
                 capture.bind(token)
             spoken_turn: list[str] = []
+            song_started = False
             try:
                 task = speak_hermes(audio, prompt, args.phone_session, args.hermes_model,
                                     allow_background and accepts_task,
@@ -1584,18 +1712,31 @@ def run_duplex_turns(audio: Audio, modem: Modem, args: argparse.Namespace,
                                     filler_utterance=transcript if turn_filler is not None else "",
                                     last_assistant=last_assistant_text if turn_filler is not None else "",
                                     spoken_out=spoken_turn)
+                if (
+                    task
+                    and task.startswith(PLAY_SONG_MARKER + "\n")
+                    and not token.is_set()
+                    and not friend_call(args.phone_session)
+                ):
+                    song_query = task.split("\n", 1)[1].strip()
+                    task = None
+                    song_started = True
+                    play_requested_song(audio, song_query, cancellation=token)
             finally:
                 capture.unbind(token)
             if spoken_turn:
                 last_assistant_text = "".join(spoken_turn)
             interrupted = token.is_set()
             record(token, "feishu" if nonvoice else "response")
-            if interrupted:
-                continue  # Never execute a task extracted from an interrupted answer.
             if token.turn_completed:
                 initial_feishu = ""
                 if batch:
                     live.acknowledge(batch)
+                if song_started:
+                    # Spoken intro already completed before song playback; do not replay old prompt if interrupted mid-song.
+                    pending = ""
+            if interrupted:
+                continue  # Never execute a task extracted from an interrupted answer.
             if nonvoice:
                 continue
             pending = ""
