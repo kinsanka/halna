@@ -8,7 +8,7 @@ GitHub只存规则与脱敏模板；llm-wiki按实际SCHEMA读取、组织并维
 
 ## 本机来源与运行背景
 
-仅整理用户实际提供或授权处理的来源。加载原生llm-wiki/obsidian，先核对WIKI_PATH、OBSIDIAN_VAULT_PATH、systemd实际同步参数、远端父目录与客户端树的对应关系，不能因变量名便认定整库边界。当前本机knowledge-vault已校准为真实Halna根的选择性命名空间镜像：只双向管理Wiki/、生活记录/、总入口.md与RCLONE_TEST，旧知识/及知识索引已按用户后续明确要求备份删除，不再重建；归档说明及_history仍不受管，不能自动清理。不是整个客户端库的全量副本。WIKI_PATH仍为本地镜像内Wiki，生活记录在镜像根及真实Halna层与Wiki并列。此前仅映射Halna/Wiki而造成的双Wiki是已纠正的历史错误，不得恢复旧错误映射或再次在知识子树内套Wiki。现存来源按真实当前路径和映射定位，活动文件引用的相对基准须同时对照真实客户端根；不能把镜像根相对路径冒称客户端根相对路径。发现边界不明先只读核对，不改凭据、不扩展同步到无关资料、不重新提取。分层摘要、来源身份、阅读进度、提取复用和小说边界继续以有效SCHEMA为准，不另造知识引擎。
+仅整理用户实际提供或授权处理的来源。加载原生 llm-wiki/obsidian，读取 `OBSIDIAN_VAULT_PATH`（当前直接为真实完整库根 `~/Obsidian Vault`）与 `WIKI_PATH`（当前为 `~/Obsidian Vault/Halna/Wiki`）。Halna 受管区位于库根下的 `Halna/`：包含 `Halna/Wiki/`、`Halna/生活记录/` 与 `Halna/总入口.md`；`Halna/生活记录/` 与 `Halna/Wiki/` 同层并列。旧 `知识/` 及知识索引已按用户后续明确要求备份删除，不再重建；归档说明及 `_history` 不自动清理。旧 WebDAV `rclone bisync` 与旧 `knowledge-vault` 镜像已停用，不再写入旧镜像目录。库根下用户自建目录（如 `日志/`、`模板/`、`mark/`、`图片链接/` 等）未经明确要求不随意改动。分层摘要、来源身份、阅读进度、提取复用和小说边界继续以有效 SCHEMA 为准，不另造知识引擎。
 
 QMD接入维护先从规则仓库README定位`docs/04-后期维护规范.md`及`templates/qmd/`，再读本机库外部署/维护收据；后续新鲜度以`assistant/qmd/maintenance/latest.json`及其所指收据为准，初始部署、独立审查和交付记录保留为历史，不覆盖原测量。只有“准备”授权时仍只许可文档、元数据和路径核对，不自动安装、下载权重、建索引或修改在线MCP。核对官方release、注册表与固定版本源码，不把主分支工具/schema套到发布版。首批用明确受管小样，原文、生活、旧阶段与维护记录不因includeByDefault=false就被当成未索引或权限隔离；未声明的collection才不会进入该批索引。模板路径计数不等于原生QMD索引或中文召回实测；用户比较后最新选定本地Qwen3-Embedding-0.6B的Q8_0 GGUF，只作向量嵌入；不是通用聊天版千问，也不是Qwen3-Reranker。现有OpenAI理解/阅读/回答不变，重排和自动扩展不一并选择。此前偏API/纯关键词只是讨论阶段安排，不覆盖最新选型；本机default profile后续已获完整限定部署授权：固定QMD 2.8.3、唯一指定权重及33页/180分块在库外实际运行，10类验收与Hermes原生登记/处理器真实调用通过；当前聊天未热载，新会话加载保存配置。不能把这个状态推及其他profile、全库复核或后续漂移。实施按关键词基线→单嵌入→中文/来源/隔离/增量/资源→原生MCP→审查顺序，保留失败及文件检索回退。日常QMD查询加载llm-wiki的references/qmd-query.md，CLI vsearch会自动扩展，不当作纯向量入口。省略generate/rerank不禁用内置默认，MCP typed lex/vec＋rerank:false要验证不会加载其他权重，不运行下载整套模型或触发自动扩展的自由路径。公开未量化模型卡分数不是本机Q8中文效果。QMD 2.8.3内置GGUF模型URI不冒称OpenAI API配置；未选新API、第三方分支或其他引擎。若以后改API，聊天与Embeddings的角色/权限/计费及语料发送另确认，不拿当前聊天登录当嵌入授权。索引、模型和runtime均在库外，设置走QMD自身配置或MCP子进程环境，不写Hermes.env、不改同步基线，不默认新增服务/热重载当前会话。
 
@@ -30,7 +30,7 @@ QMD接入维护先从规则仓库README定位`docs/04-后期维护规范.md`及`
 
 只有长文分批、复杂 PDF、累计进度或读取异常才查 [专项验收索引](verification/index.md)，按当前问题读取相关项；不要一次加载全部细则。涉及既有隔离阅读器/启动器时才读取其运行环境和作用域条目，不为普通资料新增阅读脚本、模型请求器或后台队列。
 
-原生 rclone bisync 负责同步本地库，Obsidian 由已有 Remotely Save 获取。先报告本地保存，仅在核对服务结果及对应远端文件后声称同步完成；保留冲突版本，不暴露凭据，不强制 resync，不恢复旧同步脚本。比较同步静态定义时核对unit/drop-in文件字节或结构化argv；systemctl show的ExecStart含最近运行PID/起止时间，整体哈希变化不能直接判参数漂移。手工核验远端前，从 systemd unit 的 `ExecStart` 查明其实际 `--config` 路径，并显式复用；不要假设默认 rclone 配置含有正确 remote。仅在同步 service inactive 且最近一次运行成功后执行只读 `lsf`/`cat`/哈希核对；逐项确认远端目标和冲突备份。每批活动库写入前都要临近重查 `ActiveState`；准备工作期间定时器可能启动，不能沿用数分钟前的 inactive 结果。service active 时不写库、不手动启动另一轮 bisync。最后一次本地写入（尤其是 log）之后，需等待其后的定时 service 成功，再读回核对；若核验后又补写日志，视为待同步并等待下一既有周期。不要把早于最后一次本地写入的成功运行当作当前版本已同步。
+同步由后台常驻的 `obsidian-headless.service`（Obsidian + `obsidian-livesync` 插件）直接负责，已停用旧 WebDAV `rclone bisync`（`halna-obsidian-bisync.timer`），不再执行 rclone bisync 或写入旧 `knowledge-vault`。写入笔记仍优先使用原生文件工具直接读写 `OBSIDIAN_VAULT_PATH` / `WIKI_PATH`；需要调用 Obsidian 自身索引、搜索或元信息时可使用 `~/.local/bin/obsidian` CLI。先确认本地落盘读回一致；如需确认同步运行态，可查 `systemctl --user is-active obsidian-headless.service`。保留冲突版本，不暴露凭据，不恢复旧 WebDAV 同步脚本。
 
 ## 既有知识库的显示格式与路径迁移
 
@@ -139,7 +139,7 @@ rclone --config "$CONFIG" check "$VAULT" "$REMOTE" --download --one-way --combin
 
 ### 9. 生活分区与用户明确删除的个人原文
 
-- 个人需求/概念、真实日常及个人问答的目标位置是实际客户端库根的生活记录/对应子目录，与知识Wiki真正并列；先证实该根与本地变量/服务映射相符，不能直接相信OBSIDIAN_VAULT_PATH旧值。根边界未校准时定位现有原件，不根据目标图再创建第二套生活记录；旧类型保留，生活不计学习知识页，不把作者观点或模拟活动写成用户事实。
+- 个人需求/概念、真实日常及个人问答的目标位置是真实库根下的 `Halna/生活记录/` 对应子目录，与 `Halna/Wiki/` 同层并列；确认 `OBSIDIAN_VAULT_PATH` 与 `WIKI_PATH` 一致，不另建第二套生活记录；旧类型保留，生活不计学习知识页，不把作者观点或模拟活动写成用户事实。
 - 用户指出个人需求不是文章并要求删除时，从当前库真正删除指定原文件，不换目录重建同一原文；已有个人理解可保留。完整原稿先在获准的库外非同步校验备份中留档，将相关sources改向明确标记原文已退役的来源追溯记录，保存稳定身份/原指纹和映射，不冒称追溯记录就是原文全文。
 - 迁移现有生活笔记时先验证原事实和属性保留；按可逆路径差分处理导航，日常能原字节保留则直接保留。生活正文数量、索引/处理记录与学习知识页分别统计，不为统一格式新增日期、事实或当前授权。
 - 同库并列的验收必须落在真实客户端库根：先检查受管远端目录的父级以及截图中的同级旧笔记，不能只检查受管子树内的两个目录。若现有同步本来只覆盖Wiki，就不得在里面再建Wiki后把局部下载一致当成目标完成。生活提升到受管范围外时，应先明确新的最小同步范围和冲突/回退方案，单独取得所需路径、配置与受限同步许可，保护父级无关资料；访问检查文件保持其有效范围，不强制resync。

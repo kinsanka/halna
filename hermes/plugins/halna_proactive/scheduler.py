@@ -289,8 +289,33 @@ def life_context():
         return {}
 
 
+def resolve_vault_path(home):
+    raw = ""
+    env_file = home / ".env"
+    try:
+        for line in env_file.read_text(encoding="utf-8", errors="ignore").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            if key.strip() == "OBSIDIAN_VAULT_PATH":
+                raw = value.strip()
+                if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in ("'", '"'):
+                    raw = raw[1:-1]
+                break
+    except OSError:
+        pass
+    if not raw and home == HOME:
+        raw = os.environ.get("OBSIDIAN_VAULT_PATH", "").strip()
+    if raw:
+        return Path(os.path.expanduser(raw))
+    return home / "knowledge-vault"
+
+
 def note_candidates(home, now, contacted):
-    vault = home / "knowledge-vault"
+    vault = resolve_vault_path(home)
+    if not vault.is_dir():
+        return []
     recent = []
     for directory, dirs, files in os.walk(vault):
         dirs[:] = [name for name in dirs if not name.startswith(".") and not any(

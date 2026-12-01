@@ -258,7 +258,7 @@ class NativeEngine:
             prompt = self.agent._cached_system_prompt
             if not friend_mode and not all(word in prompt for word in ("HALNA", "INFP", "Canonical Shared History")):
                 raise RuntimeError("native phone persona or memory missing")
-            if friend_mode and any(word in prompt for word in ("Canonical Shared History", "INFP", "knowledge-vault")):
+            if friend_mode and any(word in prompt for word in ("Canonical Shared History", "INFP", "knowledge-vault", "Obsidian Vault")):
                 raise RuntimeError("owner context leaked into friend conversation")
         except BaseException:
             if self.agent is not None:

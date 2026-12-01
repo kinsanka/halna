@@ -258,6 +258,13 @@ class PolicyTests(unittest.TestCase):
             stamp = (at(14) if relative != "old.md" else at(12, day=27)).timestamp()
             os.utime(file, (stamp, stamp))
         self.assertEqual([item["title"] for item in s.note_candidates(self.home, at(15), {})], ["recent"])
+        spaced_vault = self.home / "Obsidian Vault"
+        (spaced_vault / "Halna").mkdir(parents=True, exist_ok=True)
+        note = spaced_vault / "Halna" / "livesync-note.md"
+        note.write_text("from obsidian vault")
+        os.utime(note, (at(14, 30).timestamp(), at(14, 30).timestamp()))
+        (self.home / ".env").write_text(f'OBSIDIAN_VAULT_PATH="{spaced_vault}"\n', encoding="utf-8")
+        self.assertEqual([item["title"] for item in s.note_candidates(self.home, at(15), {})], ["livesync-note"])
 
     def test_native_delivery_rechecks_reservation_before_feishu_message(self):
         from halna_proactive import native
