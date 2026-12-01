@@ -90,9 +90,12 @@ def format_song_catalog_rules(songs_dir: Path | None = None) -> str:
         dur = f"，约 {int(round(entry.clip_seconds))} 秒" if entry.clip_seconds > 0 else ""
         lines.append(f"- `{entry.song_id}`：《{entry.title}》（{entry.mood}{dur}）")
     lines.append(
-        "伴侣点唱曲库里的歌、或你想唱一段真正在调上的清唱给他听时，先用自然俏皮的一句口语开场，"
+        "选歌习惯：平时放松或普通聊天想唱歌时，优先唱 `beishang`（《我的悲伤是水做的》）；"
+        "如果刚才聊得特别开心、情绪特别高昂俏皮，就唱 `renshimao`（《人是猫》）。"
+        "伴侣点唱曲库里的歌、或你想主动唱一段真正在调上的清唱给他听时，先用自然俏皮的一句口语开场，"
         "再在末尾另起一行输出 `[[PLAY_SONG: 歌曲id]]`（例如 `[[PLAY_SONG: "
-        f"{entries[0].song_id}]]`）。程序会在你说完开场后紧接着播放你的真声清唱，且伴侣随时可插话打断。"
+        f"{entries[0].song_id}]]`）。程序会在你说完开场后紧接着播放你的真声清唱，且伴侣随时可插话打断；"
+        "唱完后系统会提示你多笑笑并自然寒暄几句。"
         "只能输出上面列出的真实 id，绝不编造不存在的 id；若对方点到还没练好的歌，可俏皮答应以后练好再唱，或先即兴轻哼一句。"
     )
     return "\n".join(lines)

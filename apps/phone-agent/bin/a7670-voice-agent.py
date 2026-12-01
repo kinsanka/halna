@@ -1367,21 +1367,30 @@ def speak_hermes(
     return None
 
 
-def play_requested_song(audio: Audio, song_query: str, cancellation=None) -> bool:
-    """Play a pre-rendered Halna RVC a cappella clip in-call with full barge-in support."""
+def play_requested_song(audio: Audio, song_query: str, cancellation=None) -> str | None:
+    """Play a pre-rendered Halna RVC a cappella clip in-call with full barge-in support; return song title if played."""
     sys.path.insert(0, str(Path.home() / ".local/lib/a7670-phone"))
     try:
         from a7670_songs import iter_song_pcm, resolve_song_request
     except ImportError:
-        return False
+        return None
     entry, want_full = resolve_song_request(song_query)
     if entry is None:
         log(f"song not found in catalog: {song_query!r}")
-        return False
+        return None
     log(f"playing song: {entry.song_id} ({entry.title}, full={want_full})")
     sample_rate, chunks = iter_song_pcm(entry, full=want_full, cancellation=cancellation)
     audio.play_pcm_stream(sample_rate, chunks, cancellation=cancellation)
-    return True
+    return entry.title
+
+
+def has_phone_songs() -> bool:
+    sys.path.insert(0, str(Path.home() / ".local/lib/a7670-phone"))
+    try:
+        from a7670_songs import load_song_catalog
+        return bool(load_song_catalog())
+    except Exception:
+        return False
 
 
 def write_task_record(record: dict[str, object], path: Path | None = None) -> Path:
@@ -1615,6 +1624,17 @@ def run_duplex_turns(audio: Audio, modem: Modem, args: argparse.Namespace,
     pending = ""
     idle_count = 0
     last_assistant_text = opening or ""
+    idle_sing_seconds = float(getattr(args, "idle_sing_seconds", 5.5))
+    idle_sing_cooldown = float(getattr(args, "idle_sing_cooldown", 60.0))
+    idle_sing_enabled = (
+        not friend_call(args.phone_session)
+        and getattr(args, "idle_sing", True)
+        and os.environ.get("HALNA_PHONE_IDLE_SING", "1") == "1"
+        and idle_sing_seconds > 0
+        and has_phone_songs()
+    )
+    idle_sing_armed = idle_sing_enabled
+    last_song_ended = 0.0
     initial_feishu = live.take_initial_context() if live else ""
     journal = PHONE_WORKSPACE / "delivery"
     journal.mkdir(parents=True, exist_ok=True)
@@ -1665,9 +1685,26 @@ def run_duplex_turns(audio: Audio, modem: Modem, args: argparse.Namespace,
             if coordinator:
                 coordinator.arm(pending, preview_context)
             token = Cancellation()
+            idle_reason = ["feishu"]
+
+            def combined_idle_ready(idle_since: float, now: float) -> bool:
+                if live and not pending and live.ready(idle_since, now):
+                    idle_reason[0] = "feishu"
+                    return True
+                if (
+                    idle_sing_enabled
+                    and idle_sing_armed
+                    and not pending
+                    and (now - idle_since) >= idle_sing_seconds
+                    and (now - last_song_ended) >= idle_sing_cooldown
+                ):
+                    idle_reason[0] = "sing"
+                    return True
+                return False
+
+            idle_cb = combined_idle_ready if ((live and not pending) or (idle_sing_enabled and idle_sing_armed and not pending)) else None
             while True:
-                transcript = capture.next_transcript(modem, args.listen_timeout,
-                                                     idle_ready=live.ready if live and not pending else None)
+                transcript = capture.next_transcript(modem, args.listen_timeout, idle_ready=idle_cb)
                 if transcript is None:
                     return None
                 nonvoice = transcript is NONVOICE_READY
@@ -1677,11 +1714,24 @@ def run_duplex_turns(audio: Audio, modem: Modem, args: argparse.Namespace,
             if coordinator and isinstance(transcript, tuple):
                 uid, transcript = transcript
                 engine.next_preview = coordinator.final(uid, transcript)
-            if nonvoice:
+            idle_sing_turn = nonvoice and idle_reason[0] == "sing"
+            if idle_sing_turn:
+                idle_sing_armed = False
+                prompt = "【安静片刻·自发清唱】"
+                context += (
+                    "\n电话里安静了五六秒，气氛很轻松自在，你想主动给伴侣唱一段曲库里的歌。"
+                    "先用一句轻快俏皮的自然小开场，然后按当下气氛在末尾另起一行输出曲库标记："
+                    "平时、温柔或普通聊天时输出 [[PLAY_SONG: beishang]]（《我的悲伤是水做的》）；"
+                    "如果刚才聊得特别开心、情绪特别高昂俏皮就输出 [[PLAY_SONG: renshimao]]（《人是猫》）。"
+                    "不要输出结束通话或后台任务标记。"
+                )
+            elif nonvoice:
                 prompt = "【通话中飞书事件】"
                 context += "\n对方暂未开口，自然接一下刚同步的消息或结果。不要输出通话流程标记。"
             elif transcript:
                 idle_count = 0
+                if idle_sing_enabled:
+                    idle_sing_armed = True
                 pending = "\n".join(part for part in (pending, transcript) if part)
                 prompt = pending
             else:
@@ -1703,7 +1753,7 @@ def run_duplex_turns(audio: Audio, modem: Modem, args: argparse.Namespace,
             if not nonvoice:
                 capture.bind(token)
             spoken_turn: list[str] = []
-            song_started = False
+            played_song_title: str | None = None
             try:
                 task = speak_hermes(audio, prompt, args.phone_session, args.hermes_model,
                                     allow_background and accepts_task,
@@ -1720,16 +1770,18 @@ def run_duplex_turns(audio: Audio, modem: Modem, args: argparse.Namespace,
                 ):
                     song_query = task.split("\n", 1)[1].strip()
                     task = None
-                    song_started = True
-                    play_requested_song(audio, song_query, cancellation=token)
+                    played_song_title = play_requested_song(audio, song_query, cancellation=token)
+                    if played_song_title:
+                        last_song_ended = time.monotonic()
+                        idle_sing_armed = False
             finally:
                 capture.unbind(token)
             if spoken_turn:
                 last_assistant_text = "".join(spoken_turn)
             interrupted = token.is_set()
-            record(token, "feishu" if nonvoice else "response")
+            record(token, "idle_sing" if idle_sing_turn else ("feishu" if nonvoice else "response"))
             if interrupted:
-                if song_started and token.turn_completed:
+                if played_song_title and token.turn_completed:
                     # Spoken intro already completed before song playback; do not replay old prompt if interrupted mid-song.
                     initial_feishu = ""
                     if batch:
@@ -1740,6 +1792,37 @@ def run_duplex_turns(audio: Audio, modem: Modem, args: argparse.Namespace,
                 initial_feishu = ""
                 if batch:
                     live.acknowledge(batch)
+            if played_song_title:
+                # Immediately laugh warmly and chat 1-2 playful lines right after finishing a song (still barge-in-safe).
+                post_token = Cancellation()
+                post_spoken: list[str] = []
+                post_context = (
+                    f"你刚刚给伴侣清唱完了《{played_song_title}》，对方还在听。"
+                    "现在立刻轻快地多笑笑（积极用 [giggles]、[chuckles]、[laughs] 等自然笑声标签），"
+                    "带着点小得意或小害羞自然寒暄一两句（比如笑问好不好听、逗他两句或聊聊唱完的小心情）。"
+                    "不要再输出 [[PLAY_SONG]] 或其他通话流程标记。"
+                )
+                capture.bind(post_token)
+                try:
+                    speak_hermes(
+                        audio,
+                        f"【刚唱完清唱：《{played_song_title}》】",
+                        args.phone_session,
+                        args.hermes_model,
+                        False,
+                        args.hermes_reasoning,
+                        post_token,
+                        post_context,
+                        spoken_out=post_spoken,
+                    )
+                finally:
+                    capture.unbind(post_token)
+                if post_spoken:
+                    last_assistant_text = "".join(post_spoken)
+                interrupted = post_token.is_set()
+                record(post_token, "post_song")
+                pending = ""
+                continue
             if nonvoice:
                 continue
             pending = ""
@@ -1903,6 +1986,13 @@ def parse_args() -> argparse.Namespace:
                         help="fast model for live waiting fillers (default: %(default)s)")
     parser.add_argument("--filler-delay", type=float, default=0.25,
                         help="minimum wait seconds before committing a live filler (default: %(default)s)")
+    parser.add_argument("--no-idle-sing", dest="idle_sing", action="store_false",
+                        help="disable spontaneous singing after short silence")
+    parser.set_defaults(idle_sing=True)
+    parser.add_argument("--idle-sing-seconds", type=float, default=5.5,
+                        help="silence seconds before spontaneous singing (default: %(default)s)")
+    parser.add_argument("--idle-sing-cooldown", type=float, default=60.0,
+                        help="minimum seconds between spontaneous auto-songs (default: %(default)s)")
     parser.add_argument("--interruption-ms", type=int, default=240,
                         help="speech window before interrupting a response")
     parser.set_defaults(interruptions=True)

@@ -171,6 +171,91 @@ class QuotedLyricAndPlaySongMarkerTests(unittest.TestCase):
         self.assertEqual(played, ["[playfully] 好呀，那我给你清唱一段《琵琶行》！"])
         self.assertEqual(result, "[[PLAY_SONG]]\npipaxing")
 
+    def test_duplex_post_song_banter_and_idle_auto_sing(self) -> None:
+        from types import SimpleNamespace
+        from unittest.mock import MagicMock, patch
+        import a7670_duplex as duplex
+
+        calls: list[tuple[str, str]] = []
+        songs_played: list[str] = []
+
+        class _FakeCapture:
+            def __init__(self) -> None:
+                self.activity = MagicMock()
+                self.step = 0
+
+            def start(self):
+                return self
+
+            def watch_call(self, _modem):
+                pass
+
+            def bind(self, _token):
+                pass
+
+            def unbind(self, _token):
+                pass
+
+            def bind_idle(self, _token):
+                return True
+
+            def close(self):
+                pass
+
+            def next_transcript(self, _modem, _timeout, *, idle_ready=None):
+                self.step += 1
+                if self.step == 1:
+                    # Simulate 6s of comfortable silence triggering spontaneous singing!
+                    assert idle_ready is not None
+                    assert idle_ready(100.0, 106.0) is True
+                    return duplex.NONVOICE_READY
+                if self.step == 2:
+                    # Immediately after singing, idle_ready must NOT re-trigger back-to-back!
+                    if idle_ready is not None:
+                        assert idle_ready(200.0, 206.0) is False
+                    return None
+                return None
+
+        def _fake_speak(audio, prompt, *_a, **_kw):
+            context = _a[5] if len(_a) > 5 else ""
+            calls.append((prompt, context))
+            if prompt == "【安静片刻·自发清唱】":
+                return "[[PLAY_SONG]]\nbeishang"
+            return None
+
+        def _fake_play_song(_audio, query, cancellation=None):
+            songs_played.append(query)
+            return "我的悲伤是水做的"
+
+        fake_args = SimpleNamespace(
+            phone_session="a7670-phone-native",
+            hermes_model="gpt-6-luna",
+            hermes_reasoning="none",
+            turns=-1,
+            listen_timeout=30,
+            idle_sing=True,
+            idle_sing_seconds=5.5,
+            idle_sing_cooldown=60.0,
+        )
+        fake_audio = MagicMock()
+        fake_modem = MagicMock()
+
+        with (
+            patch.object(self.mod, "NATIVE_WORKER_ENABLED", False),
+            patch.object(self.mod, "make_call_input", return_value=_FakeCapture()),
+            patch.object(self.mod, "has_phone_songs", return_value=True),
+            patch.object(self.mod, "speak_hermes", side_effect=_fake_speak),
+            patch.object(self.mod, "play_requested_song", side_effect=_fake_play_song),
+            patch.object(self.mod, "PHONE_WORKSPACE", Path(tempfile.mkdtemp())),
+        ):
+            self.mod.run_duplex_turns(fake_audio, fake_modem, fake_args, "哈喽", True, call_id="test-idle-sing")
+
+        self.assertEqual(songs_played, ["beishang"])
+        self.assertEqual([c[0] for c in calls], ["【安静片刻·自发清唱】", "【刚唱完清唱：《我的悲伤是水做的》】"])
+        self.assertIn("beishang", calls[0][1])
+        self.assertIn("renshimao", calls[0][1])
+        self.assertIn("[giggles]", calls[1][1])
+
 
 if __name__ == "__main__":
     unittest.main()
