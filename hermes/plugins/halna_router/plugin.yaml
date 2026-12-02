@@ -14,7 +14,7 @@ config_schema:
     default: gpt-6.2-sol
   adult_model:
     type: str
-    default: grok-4.6
+    default: grok-4.7
   classifier_model:
     type: str
     default: gpt-6.2-sol
